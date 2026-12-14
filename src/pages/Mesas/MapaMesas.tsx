@@ -30,12 +30,12 @@ function TarjetaTerminal({ t, ahora, onAbrir, onEditar }: {
                 <div className="min-w-0 flex-1 px-3 py-2">
                     <p className="truncate pr-8 font-semibold text-gray-900">{t.nombre}</p>
                     {t.tipo === 'caja' && <p className="text-sm text-gray-500">Venta rápida de mostrador</p>}
-                    {!o && t.tipo !== 'caja' && <p className="text-sm text-gray-400">{`Libre · ${t.capacidad} personas`}</p>}
+                    {!o && t.tipo !== 'caja' && <p className="text-sm text-gray-400">Libre</p>}
                     {o && (
                         <>
                             <p className="truncate text-sm italic text-gray-500">{o.tickets.join(', ') || 'Sin cuentas abiertas'}</p>
                             <p className="text-sm text-gray-700">Ingreso: {fechaHora(o.abierta_at)}</p>
-                            <p className="text-sm text-gray-700">Transcurrido: <span className="font-mono">{transcurrido(o.abierta_at, ahora)}</span></p>
+                            <p className="text-sm text-gray-700">Transcurrido: <span className="font-mono">{o.enviada_at ? transcurrido(o.enviada_at, ahora) : "sin enviar"}</span></p>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                                 <span className="font-semibold text-gray-900">{dinero(o.por_cobrar)}</span>
                                 {o.listos > 0 && <span className="rounded-full bg-green-600 px-2 py-0.5 font-semibold text-white">{o.listos} listo(s) para servir</span>}

@@ -373,7 +373,7 @@ export default function TerminalMesa() {
                 <div className="min-w-0">
                     <p className="text-lg font-bold leading-tight text-gray-900">Terminal {orden.terminal.nombre}</p>
                     <p className="text-xs text-gray-500">
-                        {orden.numero} · <span className="font-mono">{transcurrido(orden.abierta_at, ahora)}</span> · {orden.usuario}
+                        {orden.numero} · <span className="font-mono">{orden.enviada_at ? transcurrido(orden.enviada_at, ahora) : "sin enviar"}</span> · {orden.usuario}
                     </p>
                 </div>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -432,7 +432,7 @@ export default function TerminalMesa() {
                                                     {p.disponible === null && agotadoMesa(p) && (
                                                         <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">Agotado</span>
                                                     )}
-                                                    {/* «Permitir vender sin existencia»: no se muestra, quedaría en negativo */}
+                                                    {/* «Permitir vender sin existencia»: ni cantidad ni «Agotado» (queda en negativo a propósito) */}
                                                     {p.disponible !== null && !p.permite_sin_existencia && (verExistencias || p.disponible <= 0) && (
                                                         <span title={p.disponible !== p.stock ? `Existencia ${cantidad(p.stock)}; el resto está en otras cuentas abiertas` : 'Existencia'}
                                                             className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
@@ -672,10 +672,13 @@ export default function TerminalMesa() {
                                 </button>
                             )}
                             {activo && <button type="button" onClick={() => imprimirPrecuenta(activo.id)} className="rounded-xl bg-gray-100 py-4 font-semibold text-gray-700 hover:bg-gray-200">Precuenta</button>}
-                            <button type="button" onClick={() => setPidiendoDescuento(true)} disabled={ocupado}
-                                className={`rounded-xl py-4 font-semibold ${descuento ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} ${activo ? '' : 'col-span-2'}`}>
-                                {descuento ? 'Descuento ✓' : 'Descuento'}
-                            </button>
+                            {/* Sin «pos.descuento» (meseros) no se ofrece descuento, como en el POS */}
+                            {(hasPermission('pos.descuento') || hasPermission('pos.descuento.autorizar')) && (
+                                <button type="button" onClick={() => setPidiendoDescuento(true)} disabled={ocupado}
+                                    className={`rounded-xl py-4 font-semibold ${descuento ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} ${activo ? '' : 'col-span-2'}`}>
+                                    {descuento ? 'Descuento ✓' : 'Descuento'}
+                                </button>
+                            )}
                             {abiertas.filter(t => t.por_cobrar > 0).length > 1 && (
                                 <button type="button" disabled={ocupado} onClick={() => { setSeleccion([]); abrirCobro({ total: orden.totales.por_cobrar }); }}
                                     className="col-span-2 rounded-xl bg-green-600 py-3 font-bold text-white hover:bg-green-700 disabled:opacity-40">
