@@ -31,3 +31,14 @@ export const actualizarTicketCierre = async (payload: SeccionesCierre) => {
     const { data } = await api.put("/configuracion/ticket-cierre", payload);
     return data as { success: number; message: string; data: SeccionesCierre };
 };
+
+// Opciones de la tablet que el administrador no quiere ver (grupo → clave → nombre)
+export const getOcultarAdmin = async () => {
+    const { data } = await api.get("/configuracion/ocultar-admin");
+    return data as { data: string[]; opciones: Record<string, Record<string, string>> };
+};
+
+export const actualizarOcultarAdmin = async (ocultar: string[]) => {
+    const { data } = await api.put("/configuracion/ocultar-admin", { ocultar });
+    return data as { success: number; message: string; data: string[] };
+};

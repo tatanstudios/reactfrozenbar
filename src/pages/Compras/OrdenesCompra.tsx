@@ -9,7 +9,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import FormField, { inputClass } from '../../components/form/FormField';
 import SelectBuscador from '../../components/form/SelectBuscador';
 import MotivoModal from '../../components/modal/MotivoModal';
-import LineasCompra, { LineaCompra, subtotalLinea } from '../../components/compras/LineasCompra';
+import LineasCompra, { LineaCompra, subtotalLinea, totalDesdeUnitario } from '../../components/compras/LineasCompra';
 import { useAuth } from '../../context/AuthContext';
 import {
     accionOrden, descargarOrdenPdf, getCatalogoCompras, getOrden, getOrdenes, getProveedores, guardarOrden,
@@ -73,7 +73,7 @@ export default function OrdenesCompra() {
             : { proveedor_id: '', fecha: hoyLocal(), fecha_esperada: '', observaciones: '' });
         setLineas(orden?.items?.map(i => ({
             clave: `o${i.id}`, producto_id: i.producto_id, unidad_medida_id: i.unidad_medida_id,
-            cantidad: String(i.cantidad), costo_unitario: String(i.costo_unitario),
+            cantidad: String(i.cantidad), costo_total: i.subtotal !== undefined ? String(i.subtotal) : totalDesdeUnitario(i.cantidad, i.costo_unitario),
         })) ?? []);
         setEditando(orden ?? 'nueva');
     };
@@ -84,7 +84,7 @@ export default function OrdenesCompra() {
             const res = await guardarOrden({
                 proveedor_id: Number(form.proveedor_id), fecha: form.fecha, fecha_esperada: form.fecha_esperada || null,
                 observaciones: form.observaciones.trim() || undefined,
-                items: lineas.map(l => ({ producto_id: l.producto_id, unidad_medida_id: l.unidad_medida_id, cantidad: Number(l.cantidad), costo_unitario: Number(l.costo_unitario || 0) })),
+                items: lineas.map(l => ({ producto_id: l.producto_id, unidad_medida_id: l.unidad_medida_id, cantidad: Number(l.cantidad), costo_total: Number(l.costo_total || 0) })),
             }, editando !== 'nueva' && editando ? editando.id : undefined);
             toast.success(res.message);
             setEditando(null);

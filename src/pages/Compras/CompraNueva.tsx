@@ -8,7 +8,7 @@ import FormField, { inputClass } from '../../components/form/FormField';
 import MoneyInput from '../../components/form/MoneyInput';
 import SelectBuscador from '../../components/form/SelectBuscador';
 import DocumentoRegistradoModal, { DocumentoRegistrado } from '../../components/common/DocumentoRegistradoModal';
-import LineasCompra, { LineaCompra, subtotalLinea } from '../../components/compras/LineasCompra';
+import LineasCompra, { LineaCompra, subtotalLinea, totalDesdeUnitario } from '../../components/compras/LineasCompra';
 import { useAuth } from '../../context/AuthContext';
 import { useCaja } from '../../context/CajaContext';
 import { getCatalogoCompras, getOrden, getProveedores, registrarCompra } from '../../services/compras';
@@ -69,7 +69,7 @@ export default function CompraNueva() {
                 setProveedorId(o.proveedor_id);
                 setLineas((o.items ?? []).filter(i => i.pendiente > 0).map(i => ({
                     clave: `o${i.id}`, producto_id: i.producto_id, unidad_medida_id: i.unidad_medida_id,
-                    cantidad: String(i.pendiente), costo_unitario: String(i.costo_unitario),
+                    cantidad: String(i.pendiente), costo_total: totalDesdeUnitario(i.pendiente, i.costo_unitario),
                     orden_detalle_id: i.id, pendiente: i.pendiente,
                 })));
             }).catch(e => toast.error(mensajeError(e, 'No se pudo cargar la orden')));
@@ -124,7 +124,7 @@ export default function CompraNueva() {
                 impuesto: 0, observaciones: observaciones.trim() || undefined,
                 items: lineas.map(l => ({
                     producto_id: l.producto_id, unidad_medida_id: l.unidad_medida_id, cantidad: Number(l.cantidad),
-                    costo_unitario: Number(l.costo_unitario || 0), orden_detalle_id: l.orden_detalle_id ?? null,
+                    costo_total: Number(l.costo_total || 0), orden_detalle_id: l.orden_detalle_id ?? null,
                 })),
                 pago: condicion === 'contado'
                     ? { origen: origenPago, caja_id: origenPago === 'caja' ? cajaId : null, metodo_pago_id: metodoId ?? undefined, referencia: referencia.trim() || undefined }

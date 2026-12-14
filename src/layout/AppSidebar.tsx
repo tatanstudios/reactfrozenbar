@@ -300,6 +300,11 @@ const navItems: NavItem[] = [
         path: "/admin/configuracion/ticket-cierre",
         permissions: ["configuracion.gestionar"],
       },
+      {
+        name: "Ocultar en la tablet",
+        path: "/admin/configuracion/ocultar-tablet",
+        permissions: ["configuracion.gestionar"],
+      },
     ],
   },
 

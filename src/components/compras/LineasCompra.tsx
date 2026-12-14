@@ -11,7 +11,7 @@ export interface LineaCompra {
     producto_id: number;
     unidad_medida_id: number | null;
     cantidad: string;
-    costo_unitario: string;
+    costo_total: string;          // lo que se pagó por toda la línea: no se multiplica por la cantidad
     orden_detalle_id?: number | null;
     pendiente?: number;           // lo que falta recibir de la orden (en la unidad de la línea)
 }
@@ -41,7 +41,11 @@ const leerTipo = () => {
     }
 };
 
-export const subtotalLinea = (l: LineaCompra) => Math.round(Number(l.cantidad || 0) * Number(l.costo_unitario || 0) * 100) / 100;
+// El costo que se escribe ya es el total de la línea (verduras: cantidad 1, costo $20.00)
+export const subtotalLinea = (l: LineaCompra) => Math.round(Number(l.costo_total || 0) * 100) / 100;
+
+// Costo total a partir de un costo unitario (órdenes guardadas, lo pendiente de una orden)
+export const totalDesdeUnitario = (cantidad: number, costoUnitario: number) => String(Math.round(cantidad * costoUnitario * 100) / 100);
 
 // Productos de una orden o compra: unidad de compra con su conversión a la unidad del inventario
 export default function LineasCompra({ lineas, productos, unidades, onChange, bloquearProductos = false }: Props) {
@@ -78,7 +82,7 @@ export default function LineasCompra({ lineas, productos, unidades, onChange, bl
             setRecienAgregada(clave);
             onChange([...lineas, {
                 clave, producto_id: p.id, unidad_medida_id: p.unidad_medida_id,
-                cantidad: "", costo_unitario: p.costo_unitario ? String(p.costo_unitario) : "",
+                cantidad: "", costo_total: "",
             }]);
         }
         setBusqueda("");
@@ -87,14 +91,6 @@ export default function LineasCompra({ lineas, productos, unidades, onChange, bl
     const cambiar = (clave: string, cambios: Partial<LineaCompra>) =>
         onChange(lineas.map((l) => (l.clave === clave ? { ...l, ...cambios } : l)));
 
-    // Al cambiar la unidad se ajusta el costo para que siga representando lo mismo
-    const cambiarUnidad = (l: LineaCompra, nueva: number) => {
-        const antes = unidades.find((u) => u.id === l.unidad_medida_id);
-        const despues = unidades.find((u) => u.id === nueva);
-        const costo = Number(l.costo_unitario || 0);
-        const ajustado = antes && despues && costo > 0 ? Math.round(costo * despues.factor_base / antes.factor_base * 10000) / 10000 : costo;
-        cambiar(l.clave, { unidad_medida_id: nueva, costo_unitario: ajustado ? String(ajustado) : l.costo_unitario });
-    };
 
     return (
         <div className="space-y-3">
@@ -136,7 +132,7 @@ export default function LineasCompra({ lineas, productos, unidades, onChange, bl
                                 <th className="px-3 py-2">Producto</th>
                                 <th className="px-3 py-2 w-32">Unidad</th>
                                 <th className="px-3 py-2 w-28">Cantidad</th>
-                                <th className="px-3 py-2 w-32">Costo unitario</th>
+                                <th className="px-3 py-2 w-32">Costo total</th>
                                 <th className="px-3 py-2 w-24 text-right">Subtotal</th>
                                 <th className="w-10"></th>
                             </tr>
@@ -166,7 +162,7 @@ export default function LineasCompra({ lineas, productos, unidades, onChange, bl
                                         </td>
                                         <td className="px-3 py-2">
                                             <select className={`${inputClass} !px-2`} value={l.unidad_medida_id ?? ""} disabled={!!l.orden_detalle_id}
-                                                onChange={(e) => cambiarUnidad(l, Number(e.target.value))}>
+                                                onChange={(e) => cambiar(l.clave, { unidad_medida_id: Number(e.target.value) })}>
                                                 {opciones.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}
                                             </select>
                                         </td>
@@ -177,9 +173,9 @@ export default function LineasCompra({ lineas, productos, unidades, onChange, bl
                                                 value={l.cantidad} onChange={(v) => cambiar(l.clave, { cantidad: v })} />
                                         </td>
                                         <td className="px-3 py-2">
-                                            <MoneyInput prefix="$" decimals={4} value={l.costo_unitario} onChange={(v) => cambiar(l.clave, { costo_unitario: v })} />
-                                            {/* El costo es por la unidad elegida: con «Fardo» es lo que cuesta un fardo */}
-                                            {unidad && base && unidad.id !== base.id && <p className="mt-1 text-xs text-gray-500">por {unidad.nombre}</p>}
+                                            <MoneyInput prefix="$" decimals={2} placeholder="¿Cuánto pagaste?" value={l.costo_total} onChange={(v) => cambiar(l.clave, { costo_total: v })} />
+                                            {/* Es lo que se pagó por toda la línea: abajo, a cuánto sale cada unidad */}
+                                            {cant > 0 && sub > 0 && <p className="mt-1 text-xs text-gray-500">{dinero(sub / cant, "$", sub / cant < 1 ? 4 : 2)} c/{unidad?.abreviatura ?? "u"}</p>}
                                         </td>
                                         <td className="px-3 py-2 pt-4 text-right font-semibold">{dinero(sub)}</td>
                                         <td className="px-1 py-2">
