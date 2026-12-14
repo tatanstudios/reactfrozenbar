@@ -271,6 +271,11 @@ const navItems: NavItem[] = [
         permissions: ["impresoras.gestionar"],
       },
       {
+        name: "Impresiones con error",
+        path: "/impresion/errores",
+        permissions: ["impresoras.errores"],
+      },
+      {
         name: "Mesas y cocina",
         path: "/admin/mesas",
         permissions: ["mesas.configurar"],
@@ -283,6 +288,11 @@ const navItems: NavItem[] = [
       {
         name: "Datos del negocio",
         path: "/admin/configuracion/negocio",
+        permissions: ["configuracion.gestionar"],
+      },
+      {
+        name: "Ticket de cierre",
+        path: "/admin/configuracion/ticket-cierre",
         permissions: ["configuracion.gestionar"],
       },
     ],

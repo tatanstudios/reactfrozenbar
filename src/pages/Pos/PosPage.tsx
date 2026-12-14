@@ -111,7 +111,8 @@ export default function PosPage() {
 
     const enviarComanda = () => {
         if (pos.agregandoA) pos.enviarPedido();
-        else setNombreComanda('');
+        // Una precuenta ya tiene el nombre del cliente
+        else setNombreComanda(pos.carrito.precuenta?.nombre ?? '');
     };
 
     const maxDescuento = Number(pos.negocio?.descuento_max_sin_autorizacion ?? 10);
@@ -294,11 +295,12 @@ export default function PosPage() {
                 grupos={pos.catalogo?.grupos ?? []}
                 inicial={extrasDe?.linea ? { modificadores: extrasDe.linea.modificadores ?? [], cantidad: extrasDe.linea.cantidad, notas: extrasDe.linea.notas } : null}
                 onCancel={() => setExtrasDe(null)}
-                onConfirm={(d) => {
+                onConfirm={(lineas) => {
                     if (!extrasDe) return;
+                    // Con bloque «por pieza» llegan varias líneas (2 Uva, 2 Pepsi); al editar, una
                     const ok = extrasDe.linea
-                        ? pos.editarLinea(claveDe(extrasDe.linea), d)
-                        : pos.agregar(extrasDe.producto, d.cantidad, { modificadores: d.modificadores, notas: d.notas });
+                        ? pos.editarLinea(claveDe(extrasDe.linea), lineas[0])
+                        : lineas.map((d) => pos.agregar(extrasDe.producto, d.cantidad, { modificadores: d.modificadores, notas: d.notas })).every(Boolean);
                     if (ok) setExtrasDe(null);
                 }}
             />

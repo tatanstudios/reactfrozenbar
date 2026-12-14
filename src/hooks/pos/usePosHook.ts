@@ -8,10 +8,11 @@ import { esErrorDeRed } from '../../services/sync';
 import { guardarCache, leerCache } from '../../utils/offlineDb';
 import { construirVentaOffline } from '../../utils/ventaOffline';
 import { getConfiguracionNegocio } from '../../services/configuracion';
-import { getCatalogoPos, guardarPrecuenta, ItemVentaPayload, registrarVenta } from '../../services/pos';
+import { cancelarPrecuenta, getCatalogoPos, guardarPrecuenta, ItemVentaPayload, registrarVenta } from '../../services/pos';
 import { imprimirVentaServidor, intentarImpresion, reintentarTrabajo } from '../../services/impresion';
 import { comandasDeMostrador, imprimirComandasNavegador } from '../../utils/imprimirComandas';
 import { calcularCarrito, claveDe, itemDeLinea } from '../../utils/carrito';
+import { mismosIds } from '../../utils/modificadores';
 import { agregarAPedidoMostrador, crearPedidoMostrador, getPedidosMostrador } from '../../services/mostrador';
 import { AjusteNuevo } from '../../services/mesas';
 import { nuevoUuid } from '../../utils/cajaDispositivo';
@@ -151,13 +152,19 @@ export function usePosHook() {
         };
     };
 
-    // Sin extras ni nota se junta con el producto tal cual; con ellos es una línea aparte
+    // Sin extras ni nota se junta con el producto tal cual; con extras se junta con la línea que tenga
+    // los mismos extras y nota (2 × Sodas · Uva + 1 × Sodas · Uva = 3), si no tiene ingredientes ni descuento
     const agregar = (producto: ProductoPosInterface, cantidad = 1, opciones?: { modificadores: number[]; notas: string }): boolean => {
         if (!cabe(producto, cantidad)) return false;
         const mods = opciones?.modificadores ?? [];
         const notas = opciones?.notas?.trim() ?? '';
         setCarrito((c) => {
             if (mods.length || notas) {
+                const igual = c.lineas.find((l) => l.clave && l.producto.id === producto.id && mismosIds(l.modificadores, mods)
+                    && (l.notas ?? '') === notas && !l.ajustes?.length && !l.descuento);
+                if (igual) {
+                    return { ...c, lineas: c.lineas.map((l) => (l === igual ? { ...l, cantidad: Math.round((l.cantidad + cantidad) * 1000) / 1000 } : l)) };
+                }
                 return { ...c, lineas: [...c.lineas, {
                     producto, cantidad, descuento: null, clave: nuevoUuid(), modificadores: mods, notas: notas || undefined,
                     ...conExtras(producto, mods),
@@ -170,9 +177,9 @@ export function usePosHook() {
                 : [...c.lineas, { producto, cantidad, descuento: null }];
             return { ...c, lineas };
         });
-        // Aviso breve (como en mesas); el id hace que toques seguidos no se apilen
-        toast.success(`${Math.round(cantidad * 1000) / 1000} × ${producto.nombre} agregado${agregandoA ? ` al pedido de ${agregandoA.nombre}` : ''}`,
-            { id: 'agregado', duration: 2000 });
+        // Por ahora sin aviso al agregar (lo pidió el negocio). Para volverlo a mostrar:
+        // toast.success(`${Math.round(cantidad * 1000) / 1000} × ${producto.nombre} agregado${agregandoA ? ` al pedido de ${agregandoA.nombre}` : ''}`,
+        //     { id: 'agregado', duration: 2000 });
         return true;
     };
 
@@ -488,6 +495,11 @@ export function usePosHook() {
                 ? await agregarAPedidoMostrador(agregandoA.ticket_id, items)
                 : await crearPedidoMostrador({ uuid: uuidPedido.current, caja_id: cajaId, nombre: (nombre ?? '').trim(), items });
             uuidPedido.current = nuevoUuid();
+            // La precuenta pasó a pedido por cobrar: se quita de «En espera» para no cobrarla dos veces
+            if (carrito.precuenta?.tipo === 'precuenta') {
+                await cancelarPrecuenta(carrito.precuenta.id, 'Se envió como comanda por cobrar')
+                    .catch(() => toast.error(`No se pudo quitar la precuenta ${carrito.precuenta?.numero} de «En espera»: cancélala a mano`));
+            }
             // Si la térmica no imprimió, las comandas salen desde el navegador
             if (res.impresion.errores.length || res.impresion.sin_impresora) imprimirComandasNavegador(res.impresion.comandas, false, negocio?.nombre);
             toast.success(res.message);

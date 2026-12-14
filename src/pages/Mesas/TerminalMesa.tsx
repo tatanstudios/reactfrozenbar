@@ -19,8 +19,8 @@ import { getConfiguracionNegocio } from '../../services/configuracion';
 import { imprimirVentaServidor } from '../../services/impresion';
 import {
     abrirTerminal, actualizarItem, agregarItems, anularComanda, cerrarOrden, cobrarOrden, crearTicket, dividirItem,
-    eliminarTicket, entregarComanda, enviarComanda, entregarItems, getCatalogoMesas, getMapa, getTerminal, imprimirComanda, moverItems,
-    quitarItem, renombrarTicket, ResultadoImpresion, trasladarOrden,
+    eliminarTicket, enviarComanda, getCatalogoMesas, getMapa, getTerminal, imprimirComanda, moverItems,
+    quitarItem, renombrarTicket, ResultadoImpresion, trasladarOrden, moverCuentaAMesa,
 } from '../../services/mesas';
 import { montoDescuento } from '../../utils/carrito';
 import { nuevoUuid } from '../../utils/cajaDispositivo';
@@ -79,6 +79,8 @@ export default function TerminalMesa() {
     const [pidiendoDescuento, setPidiendoDescuento] = useState(false);
     const [liberando, setLiberando] = useState(false);
     const [trasladando, setTrasladando] = useState<TerminalMapaInterface[] | null>(null);
+    // Con cuenta: se mueve solo esa cuenta (a una mesa libre u ocupada); sin ella, la mesa completa
+    const [cuentaAMover, setCuentaAMover] = useState<{ id: number; nombre: string } | null>(null);
     const [renombrando, setRenombrando] = useState<{ id: number; nombre: string } | null>(null);
     // Cuenta abierta por error que se va a borrar (se confirma antes)
     const [borrando, setBorrando] = useState<OrdenInterface['tickets'][number] | null>(null);
@@ -157,12 +159,15 @@ export default function TerminalMesa() {
             : categoria === null || p.categorias.includes(categoria));
     }, [catalogo, busqueda, categoria]);
 
-    const agregar = async (producto: ProductoMesaInterface, extras?: { modificadores: number[]; cantidad: number; notas: string }) => {
+    // lineas: lo elegido en el modal; varias si el producto tiene un bloque «por pieza» (2 Uva, 2 Pepsi)
+    const agregar = async (producto: ProductoMesaInterface, lineas?: { modificadores: number[]; cantidad: number; notas: string }[]) => {
         if (!orden) return;
-        const res = await ejecutar(() => agregarItems(orden.id, [{
-            producto_id: producto.id, cantidad: extras?.cantidad ?? 1, modificadores: extras?.modificadores ?? [], notas: extras?.notas || undefined,
-        }], activo?.id), 'No se pudo agregar el producto');
-        if (res) toast.success(`${producto.nombre} agregado a ${activo?.nombre ?? 'la cuenta'}`, { duration: 2000 });
+        const res = await ejecutar(() => agregarItems(orden.id, (lineas ?? [{ modificadores: [], cantidad: 1, notas: '' }]).map(l => ({
+            producto_id: producto.id, cantidad: l.cantidad, modificadores: l.modificadores, notas: l.notas || undefined,
+        })), activo?.id), 'No se pudo agregar el producto');
+        // Por ahora sin aviso al agregar (lo pidió el negocio). Para volverlo a mostrar:
+        // if (res) toast.success(`${producto.nombre} agregado a ${activo?.nombre ?? 'la cuenta'}`, { duration: 2000 });
+        void res;
     };
 
     // Sin stock negativo, lo que no hay (o un plato cuyos ingredientes no alcanzan) sale «Agotado»,
@@ -195,7 +200,7 @@ export default function TerminalMesa() {
         }
     };
 
-    // El aviso CANCELADO sale en la impresora del área; si falla, se avisa pero la cancelación queda
+    // Cancelar ya no imprime ticket (impresion llega en null); se deja por si vuelve
     const avisarImpresion = (impresion: ResultadoImpresion) => {
         if (impresion?.errores.length) toast.error(`No se imprimió el aviso a cocina: ${[...new Set(impresion.errores)].join(' · ')}. Avisa en persona.`, { duration: 6000 });
     };
@@ -234,7 +239,6 @@ export default function TerminalMesa() {
     const itemsTodos = orden?.tickets.flatMap(t => t.items) ?? [];
     const seleccionados = itemsTodos.filter(i => seleccion.includes(i.id));
     const totalSeleccion = Math.round(seleccionados.reduce((s, i) => s + i.subtotal, 0) * 100) / 100;
-    const entregables = seleccionados.filter(i => ['enviado', 'en_preparacion', 'listo'].includes(i.estado));
     const porEnviarSeleccion = seleccionados.filter(i => i.estado === 'pendiente');
 
     // ── Cobro ─────────────────────────────────────────────────
@@ -291,10 +295,11 @@ export default function TerminalMesa() {
         else liberar();
     };
 
-    const abrirTraslado = async () => {
+    const abrirTraslado = async (cuenta: { id: number; nombre: string } | null = null) => {
+        setCuentaAMover(cuenta);
         try {
             const mapa = await getMapa();
-            setTrasladando(mapa.filter(t => t.tipo !== 'caja' && !t.orden && t.id !== terminalId));
+            setTrasladando(mapa.filter(t => t.tipo !== 'caja' && (cuenta ? true : !t.orden) && t.id !== terminalId));
         } catch (e) {
             toast.error(mensajeError(e, 'No se pudo cargar el mapa'));
         }
@@ -302,6 +307,11 @@ export default function TerminalMesa() {
 
     const trasladar = async (destino: TerminalMapaInterface) => {
         if (!orden) return;
+        if (cuentaAMover) {
+            const movida = await ejecutar(() => moverCuentaAMesa(cuentaAMover.id, destino.id), 'No se pudo mover la cuenta');
+            if (movida) { setTrasladando(null); setCuentaAMover(null); toast.success(movida.message ?? 'Cuenta movida'); }
+            return;
+        }
         const res = await ejecutar(() => trasladarOrden(orden.id, destino.id), 'No se pudo trasladar');
         if (res) { setTrasladando(null); toast.success(res.message ?? 'Trasladada'); navigate(`/pos/terminal/${destino.id}`, { replace: true }); }
     };
@@ -368,7 +378,10 @@ export default function TerminalMesa() {
                 </div>
                 <div className="ml-auto flex flex-wrap items-center gap-2">
                     <EstadoConexion />
-                    {orden.terminal.tipo === 'mesa' && <button type="button" onClick={abrirTraslado} className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Cambiar de mesa</button>}
+                    {orden.terminal.tipo === 'mesa' && activo && abiertas.length > 1 && (
+                        <button type="button" onClick={() => abrirTraslado({ id: activo.id, nombre: activo.nombre })} className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Mover {activo.nombre} a otra mesa</button>
+                    )}
+                    {orden.terminal.tipo === 'mesa' && <button type="button" onClick={() => abrirTraslado()} className="rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200">Cambiar de mesa (completa)</button>}
                     <button type="button" onClick={pedirLiberar} disabled={ocupado} className="rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-pink-700">Limpiar terminal</button>
                 </div>
             </header>
@@ -550,11 +563,6 @@ export default function TerminalMesa() {
                                                     <button type="button" disabled={ocupado} onClick={() => setAnulando(c)}
                                                         className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-red-600 ring-1 ring-gray-200">Anular</button>
                                                 )}
-                                                {['pendiente', 'en_preparacion', 'terminada'].includes(c.estado) && (
-                                                    <button type="button" disabled={ocupado} onClick={async () => {
-                                                        try { await entregarComanda(c.id); await cargar(); } catch (e) { toast.error(mensajeError(e, 'No se pudo marcar')); }
-                                                    }} className="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-green-700 ring-1 ring-gray-200">Entregada</button>
-                                                )}
                                                 <button type="button" onClick={async () => {
                                                     try {
                                                         const r = await imprimirComanda(c.id);
@@ -663,12 +671,6 @@ export default function TerminalMesa() {
                                     Enviar a cocina ({orden.totales.por_enviar})
                                 </button>
                             )}
-                            {entregables.length > 0 && (
-                                <button type="button" onClick={() => ejecutar(() => entregarItems(orden.id, entregables.map(i => i.id)), 'No se pudo marcar')} disabled={ocupado}
-                                    className="col-span-2 rounded-xl bg-emerald-50 py-3 font-semibold text-emerald-800 hover:bg-emerald-100">
-                                    Marcar {entregables.length} entregado(s)
-                                </button>
-                            )}
                             {activo && <button type="button" onClick={() => imprimirPrecuenta(activo.id)} className="rounded-xl bg-gray-100 py-4 font-semibold text-gray-700 hover:bg-gray-200">Precuenta</button>}
                             <button type="button" onClick={() => setPidiendoDescuento(true)} disabled={ocupado}
                                 className={`rounded-xl py-4 font-semibold ${descuento ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'} ${activo ? '' : 'col-span-2'}`}>
@@ -696,7 +698,7 @@ export default function TerminalMesa() {
             <ModificadoresModal producto={editandoExtras ? productoDe(editandoExtras.producto_id) : null} grupos={catalogo?.grupos ?? []}
                 inicial={editandoExtras ? { modificadores: idsModificadores(editandoExtras.modificadores), cantidad: editandoExtras.cantidad, notas: editandoExtras.notas ?? '' } : null}
                 onCancel={() => setEditandoExtras(null)}
-                onConfirm={async d => {
+                onConfirm={async ([d]) => {
                     if (!editandoExtras) return;
                     const r = await ejecutar(() => actualizarItem(editandoExtras.id, { modificadores: d.modificadores, cantidad: d.cantidad, notas: d.notas || null }), 'No se pudieron cambiar los extras');
                     if (r) { setEditandoExtras(null); toast.success('Extras actualizados'); }
@@ -709,7 +711,7 @@ export default function TerminalMesa() {
             <CancelarItemModal item={quitando} isLoading={ocupado} onClose={() => setQuitando(null)} onConfirm={confirmarQuitar} />
 
             <MotivoModal isOpen={!!anulando} titulo={`Anular comanda #${anulando?.numero ?? ''} (${anulando?.area ?? 'General'})`}
-                descripcion="Se cancela todo lo que tenga sin cobrar, sale un aviso CANCELADO en su área y queda en la auditoría. Pide autorización del administrador."
+                descripcion="Se cancela todo lo que tenga sin cobrar y queda en la auditoría. Pide autorización del administrador."
                 textoConfirmar="Anular comanda" isLoading={ocupado} onClose={() => setAnulando(null)} onConfirm={confirmarAnularComanda} />
 
             <IngredientesModal titulo={ajustando?.nombre ?? null} receta={ajustando ? recetaDe(ajustando.producto_id) : []} actuales={ajustando?.ajustes ?? []}
@@ -779,15 +781,18 @@ export default function TerminalMesa() {
             {trasladando && (
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
                     <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
-                        <h2 className="text-lg font-semibold">Pasar la orden a otra mesa</h2>
+                        <h2 className="text-lg font-semibold">{cuentaAMover ? `Mover ${cuentaAMover.nombre} a otra mesa` : 'Pasar la orden a otra mesa'}</h2>
+                        {cuentaAMover && <p className="text-sm text-gray-500">Solo esta cuenta. Si la mesa está ocupada, se suma a sus cuentas.</p>}
                         {trasladando.length === 0 && <p className="text-sm text-gray-500">No hay mesas libres</p>}
                         <div className="grid grid-cols-3 gap-2">
                             {trasladando.map(t => (
                                 <button key={t.id} type="button" disabled={ocupado} onClick={() => trasladar(t)}
-                                    className="rounded-xl bg-cyan-50 py-4 font-semibold text-cyan-800 hover:bg-cyan-100">{t.nombre}</button>
+                                    className="rounded-xl bg-cyan-50 py-4 font-semibold text-cyan-800 hover:bg-cyan-100">
+                                    {t.nombre}{t.orden ? <span className="block text-xs font-normal text-cyan-700">Ocupada</span> : null}
+                                </button>
                             ))}
                         </div>
-                        <button type="button" onClick={() => setTrasladando(null)} className="w-full rounded-xl bg-gray-100 py-3 text-sm">Cancelar</button>
+                        <button type="button" onClick={() => { setTrasladando(null); setCuentaAMover(null); }} className="w-full rounded-xl bg-gray-100 py-3 text-sm">Cancelar</button>
                     </div>
                 </div>
             )}

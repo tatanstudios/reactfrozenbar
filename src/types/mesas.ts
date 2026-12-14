@@ -80,6 +80,7 @@ export interface ComandaInterface {
     orden_id: number;
     terminal: string;
     terminal_tipo?: string; // mesa, caja…
+    para_llevar?: boolean;  // pedido de mostrador o terminal en zona «Mostrador»
     cuenta?: string | null; // "Ticket 1", "Juan"
     area: string | null;
     color: string;
@@ -90,7 +91,8 @@ export interface ComandaInterface {
     iniciada_at: string | null;
     terminada_at: string | null;
     entregada_at: string | null;
-    items: { id: number; nombre: string; cantidad: number; modificadores: string[]; ajustes: string[]; notas: string | null; cancelado: boolean }[];
+    cuentas?: string[];     // todas las cuentas que lleva, por si mezcla varias
+    items: { id: number; nombre: string; cantidad: number; modificadores: string[]; ajustes: string[]; notas: string | null; cancelado: boolean; cuenta?: string | null }[];
 }
 
 export interface OrdenInterface {
@@ -117,6 +119,8 @@ export interface GrupoModificadorInterface {
     // Unidades en total del grupo, contando repeticiones («Tipo de leche: de 1 a 2»); maximo null = sin tope
     minimo?: number;
     maximo?: number | null;
+    // Cada opción elegida es una pieza del producto (Sodas: 2 Uva = 2 sodas): al vender va en su propia línea
+    por_pieza?: boolean;
     // agotado: su insumo (Leche entera) ya no alcanza; no se puede elegir
     // maximo: cuántas veces se puede pedir en un mismo producto (1 = se marca o no)
     // obligatorio: siempre va (no se quita); exclusiva: «una sola», al elegirla se quitan las demás del grupo

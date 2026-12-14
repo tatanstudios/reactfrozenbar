@@ -36,6 +36,7 @@ import InventarioConteo from "./pages/Inventario/InventarioConteo.tsx";
 import InventarioKardex from "./pages/Inventario/InventarioKardex.tsx";
 import InventarioMovimientos from "./pages/Inventario/InventarioMovimientos.tsx";
 import Impresoras from "./pages/Configuracion/Impresoras/Impresoras.tsx";
+import ImpresionesConError from "./pages/Configuracion/Impresoras/ImpresionesConError.tsx";
 import Proveedores from "./pages/Compras/Proveedores.tsx";
 import ProveedorDetalle from "./pages/Compras/ProveedorDetalle.tsx";
 import Compras from "./pages/Compras/Compras.tsx";
@@ -49,6 +50,7 @@ import ResumenProduccion from "./pages/Produccion/ResumenProduccion.tsx";
 import Gastos from "./pages/Gastos/Gastos.tsx";
 import Reportes from "./pages/Reportes/Reportes.tsx";
 import ConfiguracionNegocio from "./pages/Configuracion/Negocio/ConfiguracionNegocio.tsx";
+import TicketCierreConfig from "./pages/Configuracion/TicketCierre/TicketCierreConfig.tsx";
 import CajasConfig from "./pages/Configuracion/Cajas/CajasConfig.tsx";
 import CajaTurno from "./pages/Caja/CajaTurno.tsx";
 import CajaCierre from "./pages/Caja/CajaCierre.tsx";
@@ -224,6 +226,7 @@ export default function App() {
                           </PermissionRoute>
                       }
                   />
+                  <Route path="/impresion/errores" element={<PermissionRoute permission="impresoras.errores"><ImpresionesConError /></PermissionRoute>} />
 
                   {/* Compras, proveedores y cuentas por pagar */}
                   <Route path="/compras/proveedores" element={<PermissionRoute permissions={["proveedores.gestionar", "compras.ver", "compras.gestionar", "cuentas_pagar.gestionar"]}><Proveedores /></PermissionRoute>} />
@@ -256,6 +259,7 @@ export default function App() {
                           </PermissionRoute>
                       }
                   />
+                  <Route path="/admin/configuracion/ticket-cierre" element={<PermissionRoute permission="configuracion.gestionar"><TicketCierreConfig /></PermissionRoute>} />
 
                   { /* CAJAS Y FORMAS DE PAGO */}
                   <Route path="/admin/cajas/index" element={<PermissionRoute permission="configuracion.gestionar"><CajasConfig /></PermissionRoute>} />

@@ -26,7 +26,7 @@ const minutosDesde = (fecha: string | null, ahora: number) =>
     fecha ? Math.max(0, Math.floor((ahora - new Date(fecha.replace(" ", "T")).getTime()) / 60000)) : 0;
 
 // Pedidos de mostrador con la comanda ya enviada: cobrar todo o solo algunos productos,
-// agregar más o cancelar algo (con motivo y PIN; sale el aviso CANCELADO en su área)
+// agregar más o cancelar algo (con motivo y PIN)
 export default function PedidosMostradorModal(props: Props) {
     return props.isOpen ? <Contenido {...props} /> : null;
 }
@@ -82,9 +82,8 @@ function Contenido({ cajaId, pedidos, metodos, onClose, onCambio, onCobrado, onA
         if (!quitando) return;
         setOcupado(true);
         try {
-            const res = await quitarItem(quitando.id, motivo, cuantos < quitando.cantidad ? cuantos : undefined);
-            if (res.impresion?.errores.length) toast.error(`No se imprimió el aviso CANCELADO: ${res.impresion.errores.join(", ")}`);
-            else toast.success("Producto cancelado");
+            await quitarItem(quitando.id, motivo, cuantos < quitando.cantidad ? cuantos : undefined);
+            toast.success("Producto cancelado");
             setQuitando(null);
             setSeleccion([]);
             onCambio();
@@ -127,7 +126,10 @@ function Contenido({ cajaId, pedidos, metodos, onClose, onCambio, onCobrado, onA
                                     <button key={p.ticket_id} type="button" onClick={() => abrir(p.ticket_id)}
                                         className="flex w-full items-center gap-4 rounded-xl border border-gray-200 px-4 py-3 text-left hover:bg-gray-50">
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-lg font-bold text-gray-900">{p.nombre}</p>
+                                            <p className="text-lg font-bold text-gray-900">
+                                                {p.nombre}
+                                                {p.propio === false && <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 align-middle text-xs font-semibold text-indigo-800">{p.caja ?? "Otra caja"}</span>}
+                                            </p>
                                             <p className="truncate text-sm text-gray-500">
                                                 {p.items.filter((i) => i.estado !== "cancelado" && !i.pagado).map((i) => `${cantidad(i.cantidad)} ${i.nombre}`).join(", ")}
                                             </p>
