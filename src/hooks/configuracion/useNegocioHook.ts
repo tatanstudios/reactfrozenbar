@@ -12,7 +12,7 @@ const initialForm: ConfiguracionNegocioFormInterface = {
     nit: "",
     nrc: "",
     actividad_economica: "",
-    tipo_establecimiento: "Sucursal / Agencia",
+    tipo_establecimiento: "",
     direccion: "",
     telefono: "",
     correo: "",

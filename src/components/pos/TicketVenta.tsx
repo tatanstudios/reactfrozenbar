@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { ConfiguracionNegocioInterface } from "../../types/interfaces";
 import { VentaInterface } from "../../types/pos";
-import { dolaresEnLetras } from "../../utils/numeroALetras";
 import { fechaCorta, fechaHora } from '../../utils/formato';
 
 interface Props {
@@ -37,9 +36,13 @@ export default function TicketVenta({ venta, negocio }: Props) {
                 {negocio?.razon_social && <p>{nombre}</p>}
                 {negocio?.nit && <p className="font-bold">NIT: {negocio.nit}</p>}
                 {negocio?.nrc && <p className="font-bold">NRC: {negocio.nrc}</p>}
-                <p>Actividad económica:{negocio?.actividad_economica ? ` ${negocio.actividad_economica}` : ""}</p>
-                <p>Tipo de establecimiento:</p>
-                <p>{negocio?.tipo_establecimiento || "Sucursal / Agencia"}</p>
+                {negocio?.actividad_economica?.trim() && <p>Actividad económica: {negocio.actividad_economica}</p>}
+                {negocio?.tipo_establecimiento?.trim() && (
+                    <>
+                        <p>Tipo de establecimiento:</p>
+                        <p>{negocio.tipo_establecimiento}</p>
+                    </>
+                )}
                 {negocio?.telefono && <p>Tel: {negocio.telefono}</p>}
             </div>
 
@@ -96,8 +99,6 @@ export default function TicketVenta({ venta, negocio }: Props) {
                     </>
                 )}
             </div>
-            <p>Total en letras:</p>
-            <p>{dolaresEnLetras(venta.total)}</p>
             <p>Condición de la operación: {condicion}</p>
             {venta.pagos.filter((p) => p.referencia).map((p, i) => <p key={i}>{p.metodo} ref. {p.referencia}</p>)}
             {venta.credito && <p className="mt-1">Crédito: vence el {fechaCorta(venta.credito.fecha_vencimiento)}</p>}
