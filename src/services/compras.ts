@@ -104,7 +104,8 @@ export interface CompraPayload {
     fecha_vencimiento?: string | null;
     impuesto?: number;
     observaciones?: string;
-    items: LineaCompraPayload[];
+    // Del catálogo (al recibir una orden) o escrita a mano (sin inventario)
+    items: (LineaCompraPayload | { descripcion: string; cantidad: number; costo_unitario: number })[];
     pago?: { origen: "caja" | "externo"; caja_id?: number | null; metodo_pago_id?: number; referencia?: string };
 }
 

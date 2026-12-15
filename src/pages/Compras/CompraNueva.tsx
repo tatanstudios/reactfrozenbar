@@ -5,10 +5,10 @@ import toast from 'react-hot-toast';
 
 import PageHeader from '../../components/common/PageHeader';
 import FormField, { inputClass } from '../../components/form/FormField';
-import MoneyInput from '../../components/form/MoneyInput';
 import SelectBuscador from '../../components/form/SelectBuscador';
 import DocumentoRegistradoModal, { DocumentoRegistrado } from '../../components/common/DocumentoRegistradoModal';
 import LineasCompra, { LineaCompra, subtotalLinea, totalDesdeUnitario } from '../../components/compras/LineasCompra';
+import LineasEscritas, { LineaEscrita, nuevaLineaEscrita, subtotalEscrita } from '../../components/compras/LineasEscritas';
 import { useAuth } from '../../context/AuthContext';
 import { useCaja } from '../../context/CajaContext';
 import { getCatalogoCompras, getOrden, getProveedores, registrarCompra } from '../../services/compras';
@@ -45,7 +45,8 @@ export default function CompraNueva() {
     const [condicion, setCondicion] = useState<'contado' | 'credito'>('contado');
     const [vence, setVence] = useState('');
     const [observaciones, setObservaciones] = useState('');
-    const [lineas, setLineas] = useState<LineaCompra[]>([]);
+    const [lineas, setLineas] = useState<LineaCompra[]>([]);           // solo al recibir una orden de compra
+    const [escritas, setEscritas] = useState<LineaEscrita[]>(() => [nuevaLineaEscrita()]); // compra escrita a mano
     const [origenPago, setOrigenPago] = useState<'caja' | 'externo'>('caja');
     const [metodoId, setMetodoId] = useState<number | null>(null);
     const [referencia, setReferencia] = useState('');
@@ -96,20 +97,20 @@ export default function CompraNueva() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [turnoAbierto, catalogos]);
 
-    const subtotal = useMemo(() => Math.round(lineas.reduce((s, l) => s + subtotalLinea(l), 0) * 100) / 100, [lineas]);
+    // Sin orden de compra se escribe a mano: producto, cantidad y precio (no lleva inventario)
+    const subtotal = useMemo(() => orden
+        ? Math.round(lineas.reduce((s, l) => s + subtotalLinea(l), 0) * 100) / 100
+        : Math.round(escritas.reduce((s, l) => s + subtotalEscrita(l), 0) * 100) / 100, [orden, lineas, escritas]);
     // El negocio no maneja IVA: el total de la compra es la suma de las líneas
     const total = subtotal;
     const metodo = metodos.find(m => m.id === metodoId);
-    // Total impreso en la factura del proveedor: si no cuadra con lo digitado, algo está mal
-    const [totalFactura, setTotalFactura] = useState('');
-    const factura = totalFactura.trim() === '' ? null : Number(totalFactura);
-    const diferencia = factura === null ? 0 : Math.round((total - factura) * 100) / 100;
 
     const errores: string[] = [];
     if (!proveedorId) errores.push('Elige el proveedor');
-    if (lineas.length === 0) errores.push('Agrega al menos un producto');
-    if (lineas.some(l => Number(l.cantidad || 0) <= 0)) errores.push('Falta la cantidad de algún producto (marcada en rojo)');
-    if (diferencia !== 0) errores.push(`El total no cuadra con la factura: diferencia de ${dinero(Math.abs(diferencia))}. Revisa cantidades y costos.`);
+    const cantidadLineas = orden ? lineas.length : escritas.length;
+    if (cantidadLineas === 0) errores.push('Agrega al menos un producto');
+    if (!orden && escritas.some(l => !l.descripcion.trim())) errores.push('Escribe qué producto se compró (marcado en rojo)');
+    if ((orden ? lineas : escritas).some(l => Number(l.cantidad || 0) <= 0)) errores.push('Falta la cantidad de algún producto (marcada en rojo)');
     if (condicion === 'contado' && origenPago === 'caja' && !turnoAbierto) errores.push('Abre el turno de caja o marca el pago como fuera de caja');
     if (condicion === 'contado' && metodo?.requiere_referencia && !referencia.trim()) errores.push(`${metodo.nombre} requiere referencia`);
 
@@ -122,10 +123,12 @@ export default function CompraNueva() {
                 fecha, tipo_documento: tipoDocumento, numero_documento: numeroDocumento.trim() || undefined,
                 condicion, fecha_vencimiento: condicion === 'credito' ? vence || null : null,
                 impuesto: 0, observaciones: observaciones.trim() || undefined,
-                items: lineas.map(l => ({
-                    producto_id: l.producto_id, unidad_medida_id: l.unidad_medida_id, cantidad: Number(l.cantidad),
-                    costo_total: Number(l.costo_total || 0), orden_detalle_id: l.orden_detalle_id ?? null,
-                })),
+                items: orden
+                    ? lineas.map(l => ({
+                        producto_id: l.producto_id, unidad_medida_id: l.unidad_medida_id, cantidad: Number(l.cantidad),
+                        costo_total: Number(l.costo_total || 0), orden_detalle_id: l.orden_detalle_id ?? null,
+                    }))
+                    : escritas.map(l => ({ descripcion: l.descripcion.trim(), cantidad: Number(l.cantidad), costo_unitario: Number(l.precio || 0) })),
                 pago: condicion === 'contado'
                     ? { origen: origenPago, caja_id: origenPago === 'caja' ? cajaId : null, metodo_pago_id: metodoId ?? undefined, referencia: referencia.trim() || undefined }
                     : undefined,
@@ -136,7 +139,7 @@ export default function CompraNueva() {
                 filas: [
                     ['Proveedor', res.compra.proveedor ?? 'Sin proveedor'],
                     ['Pago', condicion === 'credito' ? 'Crédito' : origenPago === 'caja' ? `${metodo?.nombre ?? 'Efectivo'} de la caja` : `Fuera de caja${metodo ? ` · ${metodo.nombre}` : ''}`],
-                    ['Productos', String(lineas.length)],
+                    ['Productos', String(cantidadLineas)],
                 ],
             });
         } catch (e) {
@@ -149,7 +152,7 @@ export default function CompraNueva() {
     return (
         <div className="p-6">
             <PageHeader title={orden ? `Recibir orden ${orden.numero}` : 'Registrar compra'} backTo={orden ? '/compras/ordenes' : '/compras'}
-                subtitle="La mercadería entra al inventario y actualiza el costo promedio" />
+                subtitle={orden ? "La mercadería entra al inventario y actualiza el costo promedio" : "Escribe lo que compraste, la cantidad y el precio"} />
 
             <DocumentoRegistradoModal documento={registrada} cajaId={cajaId ?? null}
                 onCerrar={() => { const id = registrada?.id; setRegistrada(null); navigate(`/compras?ver=${id}`); }} />
@@ -178,8 +181,9 @@ export default function CompraNueva() {
 
                     <div className="rounded-xl border border-gray-200 bg-white p-5">
                         <h2 className="mb-3 font-semibold text-gray-800">Productos</h2>
-                        <LineasCompra lineas={lineas} productos={productos} unidades={unidades} onChange={setLineas} />
-                        {lineas.length === 0 && <p className="mt-3 text-sm text-gray-500">Busca y agrega lo que llegó. El costo es por la unidad de compra (por ejemplo, por quintal).</p>}
+                        {orden
+                            ? <LineasCompra lineas={lineas} productos={productos} unidades={unidades} onChange={setLineas} />
+                            : <LineasEscritas lineas={escritas} onChange={setEscritas} />}
                     </div>
 
                     <FormField label="Observaciones">
@@ -192,13 +196,6 @@ export default function CompraNueva() {
                     <div className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
                         <div className="space-y-1 text-sm">
                             <div className="flex items-end justify-between pt-2"><span className="text-gray-700">Total</span><span className="text-3xl font-bold">{dinero(total)}</span></div>
-                            <div className="flex items-center justify-between gap-3 pt-2">
-                                <span className="text-gray-500">Total de la factura<br /><span className="text-xs">para comparar (opcional)</span></span>
-                                <MoneyInput prefix="$" value={totalFactura} onChange={setTotalFactura} className="max-w-[140px]" />
-                            </div>
-                            {factura !== null && (diferencia === 0
-                                ? <p className="text-xs font-medium text-green-700">✓ Cuadra con la factura</p>
-                                : <p className="text-xs font-medium text-red-600">No cuadra: {diferencia > 0 ? 'digitaste' : 'faltan'} {dinero(Math.abs(diferencia))} {diferencia > 0 ? 'de más' : ''}</p>)}
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
@@ -234,7 +231,7 @@ export default function CompraNueva() {
                             </div>
                         )}
 
-                        {errores.length > 0 && lineas.length > 0 && <p className="text-sm text-amber-700">{errores[0]}</p>}
+                        {errores.length > 0 && cantidadLineas > 0 && <p className="text-sm text-amber-700">{errores[0]}</p>}
                         <button type="button" onClick={guardar} disabled={guardando || errores.length > 0 || !hasPermission('compras.gestionar')}
                             className="w-full py-4 rounded-xl bg-green-600 text-lg font-bold text-white hover:bg-green-700 disabled:opacity-50">
                             {guardando ? 'Registrando...' : `Registrar compra ${total > 0 ? dinero(total) : ''}`}
