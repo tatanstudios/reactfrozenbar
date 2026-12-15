@@ -99,7 +99,7 @@ export default function MapaMesas() {
                 <span className="hidden text-xs text-gray-500 sm:inline">{user?.nombre}</span>
                 <div className="ml-auto flex items-center gap-2">
                     <EstadoConexion />
-                    <Link to="/pos/mostrador" className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Venta rápida</Link>
+                    {hasPermission('pos.venta_rapida') && <Link to="/pos/mostrador" className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Venta rápida</Link>}
                 </div>
             </header>
 
@@ -132,7 +132,7 @@ export default function MapaMesas() {
             <div className="fixed bottom-6 right-6 flex flex-col items-end gap-2">
                 {menu && (
                     <div className="mb-2 flex flex-col gap-2">
-                        <Link to="/pos/mostrador" className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-gray-800 shadow-lg hover:bg-gray-50">Venta rápida de mostrador</Link>
+                        {hasPermission('pos.venta_rapida') && <Link to="/pos/mostrador" className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-gray-800 shadow-lg hover:bg-gray-50">Venta rápida de mostrador</Link>}
                         {hasPermission('pos.historial') && <Link to="/ventas" className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-gray-800 shadow-lg hover:bg-gray-50">Historial de ventas</Link>}
                         {hasPermission('mesas.configurar') && <Link to="/admin/mesas" className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-gray-800 shadow-lg hover:bg-gray-50">Configurar mesas</Link>}
                         <Link to="/caja" className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-gray-800 shadow-lg hover:bg-gray-50">Caja</Link>

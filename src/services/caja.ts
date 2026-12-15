@@ -55,11 +55,6 @@ export const anularMovimientoCaja = async (movimientoId: number, motivo: string)
     return data as { success: number; message: string };
 };
 
-export const registrarArqueo = async (turnoId: number, payload: ConteoPayload) => {
-    const { data } = await api.post(`/caja/turnos/${turnoId}/arqueos`, payload);
-    return data as { success: number; message: string; total_contado: number; diferencia: number | null };
-};
-
 export const cerrarTurno = async (turnoId: number, payload: ConteoPayload): Promise<TurnoDetalleInterface & { message: string }> => {
     const { data } = await api.post(`/caja/turnos/${turnoId}/cerrar`, payload);
     return data;

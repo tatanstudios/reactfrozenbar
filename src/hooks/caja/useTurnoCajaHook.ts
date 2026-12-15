@@ -2,7 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 
 import { useCaja } from '../../context/CajaContext';
-import { abrirTurno, anularMovimientoCaja, registrarArqueo, registrarMovimientoCaja } from '../../services/caja';
+import { abrirTurno, anularMovimientoCaja, registrarMovimientoCaja } from '../../services/caja';
 import { dinero, mensajeError } from '../../utils/formato';
 import { MovimientoCajaForm } from '../../components/caja/MovimientoCajaModal';
 import { MovimientoCajaInterface } from '../../types/caja';
@@ -14,7 +14,6 @@ export function useTurnoCajaHook() {
 
     const [guardando, setGuardando] = useState(false);
     const [modalMovimiento, setModalMovimiento] = useState<'ingreso' | 'egreso' | null>(null);
-    const [modalArqueo, setModalArqueo] = useState(false);
     const [anulando, setAnulando] = useState<MovimientoCajaInterface | null>(null);
 
     const ejecutar = async (accion: () => Promise<string | void>, porDefecto: string) => {
@@ -46,15 +45,6 @@ export function useTurnoCajaHook() {
             return res.message;
         }, 'No se pudo registrar el movimiento');
 
-    const arqueo = (efectivoContado: number, observaciones: string) =>
-        turno && ejecutar(async () => {
-            const res = await registrarArqueo(turno.id, { efectivo_contado: efectivoContado, observaciones: observaciones || undefined });
-            setModalArqueo(false);
-            if (res.diferencia === null) return `Arqueo registrado: ${dinero(res.total_contado)}`;
-            const d = res.diferencia;
-            return `Arqueo: ${dinero(res.total_contado)} · ${d === 0 ? 'cuadra exacto' : d < 0 ? `faltan ${dinero(-d)}` : `sobran ${dinero(d)}`}`;
-        }, 'No se pudo registrar el arqueo');
-
     const anular = (motivo: string) =>
         anulando && ejecutar(async () => {
             const res = await anularMovimientoCaja(anulando.id, motivo);
@@ -65,8 +55,7 @@ export function useTurnoCajaHook() {
     return {
         turno, guardando,
         modalMovimiento, setModalMovimiento,
-        modalArqueo, setModalArqueo,
         anulando, setAnulando,
-        abrir, registrarMovimiento, arqueo, anular,
+        abrir, registrarMovimiento, anular,
     };
 }

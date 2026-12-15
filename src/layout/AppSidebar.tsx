@@ -79,7 +79,7 @@ const navItems: NavItem[] = [
       {
         name: "Venta rápida",
         path: "/pos/mostrador",
-        permissions: ["pos.vender"],
+        permissions: ["pos.venta_rapida"],
       },
       {
         name: "Historial de ventas",

@@ -6,7 +6,6 @@ import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
 import MoneyInput from '../../components/form/MoneyInput';
 import MotivoModal from '../../components/modal/MotivoModal';
-import ConteoModal from '../../components/caja/ConteoModal';
 import MovimientoCajaModal from '../../components/caja/MovimientoCajaModal';
 import TurnoReporte from '../../components/caja/TurnoReporte';
 import { CanAccess } from '../../components/auth/CanAccess';
@@ -34,11 +33,11 @@ const botonGrande = 'flex-1 min-w-[140px] rounded-xl px-4 py-4 text-base font-se
 export default function CajaTurno() {
     const navigate = useNavigate();
     const { cajaId, elegirCaja, catalogos, actual, cargando } = useCaja();
-    const { user } = useAuth();
+    const { user, hasRole } = useAuth();
     const {
         turno, guardando,
-        modalMovimiento, setModalMovimiento, modalArqueo, setModalArqueo,
-        anulando, setAnulando, abrir, registrarMovimiento, arqueo, anular,
+        modalMovimiento, setModalMovimiento,
+        anulando, setAnulando, abrir, registrarMovimiento, anular,
     } = useTurnoCajaHook();
 
     const [fondo, setFondo] = useState('');
@@ -161,15 +160,6 @@ export default function CajaTurno() {
                 onClose={() => setModalMovimiento(null)}
                 onConfirm={registrarMovimiento}
             />
-            <ConteoModal
-                isOpen={modalArqueo}
-                titulo="Arqueo parcial"
-                descripcion="Cuenta la gaveta sin cerrar el turno y escribe el total (incluye el fondo inicial)"
-                textoConfirmar="Registrar arqueo"
-                isLoading={guardando}
-                onClose={() => setModalArqueo(false)}
-                onConfirm={({ total, observaciones }) => arqueo(total, observaciones)}
-            />
             <MotivoModal
                 isOpen={abriendoCajon}
                 titulo="Abrir cajón de dinero"
@@ -228,12 +218,12 @@ export default function CajaTurno() {
                     <button type="button" onClick={() => setModalMovimiento('ingreso')} className={`${botonGrande} bg-green-600 hover:bg-green-700`}>+ Ingreso</button>
                     <button type="button" onClick={() => setModalMovimiento('egreso')} className={`${botonGrande} bg-red-600 hover:bg-red-700`}>− Egreso</button>
                 </CanAccess>
-                <CanAccess permission="gastos.registrar">
-                    <button type="button" onClick={() => navigate('/gastos?nuevo=1')} className={`${botonGrande} bg-rose-700 hover:bg-rose-800`}>Gasto</button>
-                </CanAccess>
-                <CanAccess permission="caja.arqueo">
-                    <button type="button" onClick={() => setModalArqueo(true)} className={`${botonGrande} bg-blue-600 hover:bg-blue-700`}>Arqueo</button>
-                </CanAccess>
+                {/* El administrador registra sus gastos desde el módulo Gastos, no desde la caja */}
+                {!hasRole('admin') && (
+                    <CanAccess permission="gastos.registrar">
+                        <button type="button" onClick={() => navigate('/gastos?nuevo=1')} className={`${botonGrande} bg-rose-700 hover:bg-rose-800`}>Gasto</button>
+                    </CanAccess>
+                )}
                 <CanAccess permission="caja.movimientos">
                     <button type="button" onClick={() => setAbriendoCajon(true)} className={`${botonGrande} bg-amber-500 hover:bg-amber-600`}>Abrir cajón</button>
                 </CanAccess>
