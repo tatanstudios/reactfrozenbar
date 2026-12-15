@@ -32,7 +32,7 @@ const botonGrande = 'flex-1 min-w-[140px] rounded-xl px-4 py-4 text-base font-se
 
 export default function CajaTurno() {
     const navigate = useNavigate();
-    const { cajaId, elegirCaja, catalogos, actual, cargando } = useCaja();
+    const { cajaId, cajaAsignada, elegirCaja, catalogos, actual, cargando } = useCaja();
     const { user, hasRole } = useAuth();
     const {
         turno, guardando,
@@ -82,7 +82,7 @@ export default function CajaTurno() {
         );
     }
 
-    const cambiarCaja = catalogos.cajas.length > 1 && (
+    const cambiarCaja = !cajaAsignada && catalogos.cajas.length > 1 && (
         <button type="button" onClick={() => elegirCaja(null)} className="text-sm text-blue-600 hover:underline">
             Cambiar caja
         </button>

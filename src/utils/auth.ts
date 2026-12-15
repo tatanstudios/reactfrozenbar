@@ -6,6 +6,7 @@ export interface User {
   email: string;
   roles: string[];        // 👈 Agregar roles
   permissions: string[];  // 👈 Agregar permissions
+  caja_id?: number | null; // caja asignada: solo opera en esa (el admin nunca tiene)
 }
 
 export interface AuthData {

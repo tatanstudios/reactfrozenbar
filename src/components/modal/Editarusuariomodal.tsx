@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { getToken } from "../../utils/auth";
 import { informacionAdministrador } from "../../services/api.ts";
 import { EyeCloseIcon, EyeIcon } from "../../icons";
+import CampoCaja from "./CampoCaja";
 
 interface EditarUsuarioForm {
   nombre: string;
@@ -10,6 +11,7 @@ interface EditarUsuarioForm {
   password?: string;
   rol: string;
   estado: boolean;
+  caja_id: number | null;
 }
 
 interface Props {
@@ -33,8 +35,10 @@ export default function EditarUsuarioModal({
     password: "",
     rol: "",
     estado: true,
+    caja_id: null,
   });
 
+  const [cajas, setCajas] = useState<{ id: number; nombre: string }[]>([]);
   const [roles, setRoles] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -61,6 +65,7 @@ export default function EditarUsuarioModal({
       password: "",
       rol: "",
       estado: true,
+      caja_id: null,
     });
     setErrors({});
     setRoles({});
@@ -92,9 +97,11 @@ export default function EditarUsuarioModal({
           rol: rolId,
           // Forzar activo si es el principal
           estado: id === 1 ? true : Boolean(data.info.estado),
+          caja_id: data.info.caja_id ?? null,
         });
 
         setRoles(data.roles);
+        setCajas(data.cajas ?? []);
       } catch {
         toast.error("Error al cargar usuario");
         handleClose();
@@ -288,6 +295,10 @@ export default function EditarUsuarioModal({
               )}
             </div>
 
+
+            {/* CAJA ASIGNADA */}
+            <CampoCaja cajas={cajas} valor={form.caja_id} esAdmin={roles[form.rol] === "admin"}
+              onChange={(caja_id) => setForm({ ...form, caja_id })} />
 
             {/* ESTADO */}
             <div className="pt-2">

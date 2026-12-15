@@ -13,11 +13,13 @@ export interface InformacionAdministradorResponseInterface {
         nombre: string;
         email: string;
         estado: boolean;
+        caja_id: number | null;
     };
     roles: {
         [key: string]: string;
     };
     rol_actual: string;
+    cajas: { id: number; nombre: string }[];
 }
 
 export type TipoUnidad = "unidad" | "masa" | "volumen";
