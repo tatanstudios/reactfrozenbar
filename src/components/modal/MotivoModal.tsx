@@ -7,14 +7,15 @@ interface Props {
     textoConfirmar?: string;
     colorConfirmar?: string;
     isLoading?: boolean;
+    obligatorio?: boolean; // abrir cajón y reabrir turno lo exigen; al anular es opcional
     onClose: () => void;
     onConfirm: (motivo: string) => void;
 }
 
-// Pide un motivo obligatorio antes de una acción que queda en auditoría (anular, reabrir...)
+// Pide el motivo de una acción que queda en auditoría: opcional al anular, obligatorio al abrir cajón o reabrir
 export default function MotivoModal({
     isOpen, titulo, descripcion, textoConfirmar = "Confirmar", colorConfirmar = "bg-red-600 hover:bg-red-700",
-    isLoading = false, onClose, onConfirm,
+    isLoading = false, obligatorio = false, onClose, onConfirm,
 }: Props) {
     const [motivo, setMotivo] = useState("");
 
@@ -32,14 +33,14 @@ export default function MotivoModal({
                     {descripcion && <p className="text-sm text-gray-500 mt-1">{descripcion}</p>}
                 </div>
                 <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} maxLength={300} autoFocus
-                    placeholder="Motivo (obligatorio)"
+                    placeholder={obligatorio ? "Motivo (obligatorio)" : "Motivo (opcional)"}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-400 focus:outline-none resize-none" />
                 <div className="flex justify-end gap-2">
                     <button type="button" onClick={onClose} disabled={isLoading}
                         className="px-4 py-2.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition disabled:opacity-50">
                         Cancelar
                     </button>
-                    <button type="button" onClick={() => onConfirm(motivo.trim())} disabled={isLoading || !motivo.trim()}
+                    <button type="button" onClick={() => onConfirm(motivo.trim())} disabled={isLoading || (obligatorio && !motivo.trim())}
                         className={`px-4 py-2.5 text-sm text-white rounded-lg transition disabled:opacity-50 ${colorConfirmar}`}>
                         {isLoading ? "Procesando..." : textoConfirmar}
                     </button>

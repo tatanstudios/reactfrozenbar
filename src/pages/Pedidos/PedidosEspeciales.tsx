@@ -160,7 +160,7 @@ export default function PedidosEspeciales() {
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[10000] p-4">
                     <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl space-y-4">
                         <h2 className="text-lg font-semibold">Cancelar pedido {cancelando.numero}</h2>
-                        <textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} maxLength={300} autoFocus placeholder="Motivo (obligatorio)"
+                        <textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} maxLength={300} autoFocus placeholder="Motivo (opcional)"
                             className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-400 focus:outline-none resize-none" />
                         {cancelando.anticipo > 0 && (
                             <div className="rounded-lg bg-amber-50 p-3 text-sm">
@@ -176,7 +176,7 @@ export default function PedidosEspeciales() {
                         <div className="flex justify-end gap-2">
                             <button type="button" onClick={() => setCancelando(null)} disabled={guardando} className="px-4 py-2.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg">Volver</button>
                             <button type="button" onClick={cancelar}
-                                disabled={guardando || !motivo.trim() || (cancelando.anticipo > 0 && devolver && !turnoAbierto)}
+                                disabled={guardando || (cancelando.anticipo > 0 && devolver && !turnoAbierto)}
                                 className="px-4 py-2.5 text-sm text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-50">
                                 {guardando ? 'Procesando...' : 'Cancelar pedido'}
                             </button>

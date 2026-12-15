@@ -55,6 +55,7 @@ export default function CajaTurnoDetalle() {
         <div className="p-6">
             <MotivoModal
                 isOpen={reabriendo}
+                obligatorio
                 titulo="Reabrir turno"
                 descripcion="El turno vuelve a quedar abierto para registrar movimientos. Queda en auditoría."
                 textoConfirmar="Reabrir"

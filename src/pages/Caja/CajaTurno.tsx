@@ -152,6 +152,7 @@ export default function CajaTurno() {
             />
             <MotivoModal
                 isOpen={abriendoCajon}
+                obligatorio
                 titulo="Abrir cajón de dinero"
                 descripcion="Abre la gaveta sin registrar una venta. Queda en auditoría."
                 textoConfirmar="Abrir cajón"

@@ -714,7 +714,7 @@ export default function TerminalMesa() {
             <CancelarItemModal item={quitando} isLoading={ocupado} onClose={() => setQuitando(null)} onConfirm={confirmarQuitar} />
 
             <MotivoModal isOpen={!!anulando} titulo={`Anular comanda #${anulando?.numero ?? ''} (${anulando?.area ?? 'General'})`}
-                descripcion="Se cancela todo lo que tenga sin cobrar y queda en la auditoría. Pide autorización del administrador."
+                descripcion="Se cancela todo lo que tenga sin cobrar y queda en la auditoría."
                 textoConfirmar="Anular comanda" isLoading={ocupado} onClose={() => setAnulando(null)} onConfirm={confirmarAnularComanda} />
 
             <IngredientesModal titulo={ajustando?.nombre ?? null} receta={ajustando ? recetaDe(ajustando.producto_id) : []} actuales={ajustando?.ajustes ?? []}
@@ -731,7 +731,7 @@ export default function TerminalMesa() {
                 onCancel={() => setPidiendoDescuento(false)} onConfirm={d => { setDescuento(d); setPidiendoDescuento(false); }} />
 
             <MotivoModal isOpen={liberando} titulo={`Limpiar ${orden.terminal.nombre}`}
-                descripcion={`Quedan ${dinero(orden.totales.por_cobrar)} sin cobrar. Se cancelarán y quedará en auditoría. Requiere autorización.`}
+                descripcion={`Quedan ${dinero(orden.totales.por_cobrar)} sin cobrar. Se cancelarán y quedará en auditoría.`}
                 textoConfirmar="Cancelar y liberar" isLoading={ocupado} onClose={() => setLiberando(false)} onConfirm={m => liberar(m)} />
 
             {renombrando && (
