@@ -105,7 +105,7 @@ export interface CompraPayload {
     impuesto?: number;
     observaciones?: string;
     // Del catálogo (al recibir una orden) o escrita a mano (sin inventario)
-    items: (LineaCompraPayload | { descripcion: string; cantidad: number; costo_unitario: number })[];
+    items: (LineaCompraPayload | { descripcion: string; cantidad: number; costo_total: number })[];
     pago?: { origen: "caja" | "externo"; caja_id?: number | null; metodo_pago_id?: number; referencia?: string };
 }
 

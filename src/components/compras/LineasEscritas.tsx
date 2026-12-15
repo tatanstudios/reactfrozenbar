@@ -7,13 +7,12 @@ export interface LineaEscrita {
     clave: string;
     descripcion: string;
     cantidad: string;
-    precio: string; // precio de cada uno
+    precio: string; // lo que se pagó por la línea (no se multiplica por la cantidad)
 }
 
 export const nuevaLineaEscrita = (): LineaEscrita => ({ clave: nuevoUuid(), descripcion: "", cantidad: "1", precio: "" });
 
-export const subtotalEscrita = (l: LineaEscrita) =>
-    Math.round((Number(l.cantidad) || 0) * (Number(l.precio) || 0) * 100) / 100;
+export const subtotalEscrita = (l: LineaEscrita) => Math.round((Number(l.precio) || 0) * 100) / 100;
 
 export default function LineasEscritas({ lineas, onChange }: { lineas: LineaEscrita[]; onChange: (l: LineaEscrita[]) => void }) {
     const cambiar = (clave: string, cambios: Partial<LineaEscrita>) =>
@@ -23,7 +22,7 @@ export default function LineasEscritas({ lineas, onChange }: { lineas: LineaEscr
         <div className="space-y-3">
             {lineas.length > 0 && (
                 <div className="hidden grid-cols-[1fr_110px_140px_100px_32px] gap-2 px-1 text-xs font-medium text-gray-500 sm:grid">
-                    <span>Producto</span><span>Cantidad</span><span>Precio c/u</span><span className="text-right">Subtotal</span><span />
+                    <span>Producto</span><span>Cantidad</span><span>Precio</span><span className="text-right">Subtotal</span><span />
                 </div>
             )}
             {lineas.map(l => (

@@ -128,7 +128,7 @@ export default function CompraNueva() {
                         producto_id: l.producto_id, unidad_medida_id: l.unidad_medida_id, cantidad: Number(l.cantidad),
                         costo_total: Number(l.costo_total || 0), orden_detalle_id: l.orden_detalle_id ?? null,
                     }))
-                    : escritas.map(l => ({ descripcion: l.descripcion.trim(), cantidad: Number(l.cantidad), costo_unitario: Number(l.precio || 0) })),
+                    : escritas.map(l => ({ descripcion: l.descripcion.trim(), cantidad: Number(l.cantidad), costo_total: Number(l.precio || 0) })),
                 pago: condicion === 'contado'
                     ? { origen: origenPago, caja_id: origenPago === 'caja' ? cajaId : null, metodo_pago_id: metodoId ?? undefined, referencia: referencia.trim() || undefined }
                     : undefined,
