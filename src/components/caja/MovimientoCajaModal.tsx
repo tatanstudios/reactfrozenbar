@@ -56,7 +56,6 @@ export default function MovimientoCajaModal({ tipo, metodos, subtitulo, isLoadin
 
     const guardar = () => {
         if (!monto || Number(monto) <= 0) return setError("Indica el monto");
-        if (!concepto.trim()) return setError("Indica el concepto");
         if (metodo?.requiere_referencia && !referencia.trim()) return setError(`${metodo.nombre} requiere número de referencia`);
         setError("");
         onConfirm({
@@ -83,7 +82,7 @@ export default function MovimientoCajaModal({ tipo, metodos, subtitulo, isLoadin
                     <MoneyInput value={monto} onChange={setMonto} prefix="$" />
                 </FormField>
 
-                <FormField label="Concepto" required>
+                <FormField label="Concepto (opcional)">
                     <input type="text" value={concepto} maxLength={300} onChange={(e) => setConcepto(e.target.value)} className={inputClass} />
                     <div className="mt-2 flex flex-wrap gap-2">
                         {SUGERENCIAS[tipo].map((s) => (
