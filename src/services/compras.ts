@@ -95,7 +95,7 @@ export const descargarOrdenPdf = (orden: OrdenCompraInterface) =>
 // ── Compras ────────────────────────────────────────────────
 export interface CompraPayload {
     uuid: string;
-    proveedor_id: number;
+    proveedor_id?: number; // opcional de contado
     orden_compra_id?: number | null;
     fecha: string;
     tipo_documento: TipoDocumentoCompra;

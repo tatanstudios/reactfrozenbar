@@ -106,7 +106,7 @@ export default function CompraNueva() {
     const metodo = metodos.find(m => m.id === metodoId);
 
     const errores: string[] = [];
-    if (!proveedorId) errores.push('Elige el proveedor');
+    if (!proveedorId && condicion === 'credito') errores.push('Elige el proveedor para una compra al crédito');
     const cantidadLineas = orden ? lineas.length : escritas.length;
     if (cantidadLineas === 0) errores.push('Agrega al menos un producto');
     if (!orden && escritas.some(l => !l.descripcion.trim())) errores.push('Escribe qué producto se compró (marcado en rojo)');
@@ -115,11 +115,10 @@ export default function CompraNueva() {
     if (condicion === 'contado' && metodo?.requiere_referencia && !referencia.trim()) errores.push(`${metodo.nombre} requiere referencia`);
 
     const guardar = async () => {
-        if (!proveedorId) return;
         setGuardando(true);
         try {
             const res = await registrarCompra({
-                uuid, proveedor_id: proveedorId, orden_compra_id: orden?.id ?? null,
+                uuid, proveedor_id: proveedorId ?? undefined, orden_compra_id: orden?.id ?? null,
                 fecha, tipo_documento: tipoDocumento, numero_documento: numeroDocumento.trim() || undefined,
                 condicion, fecha_vencimiento: condicion === 'credito' ? vence || null : null,
                 impuesto: 0, observaciones: observaciones.trim() || undefined,
@@ -161,9 +160,12 @@ export default function CompraNueva() {
                 <div className="space-y-6">
                     <div className="rounded-xl border border-gray-200 bg-white p-5">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                            <FormField label="Proveedor" required>
+                            <FormField label={condicion === 'credito' ? 'Proveedor' : 'Proveedor (opcional)'} required={condicion === 'credito'}>
                                 <SelectBuscador value={proveedorId} disabled={!!orden} onChange={setProveedorId}
-                                    placeholder="Buscar proveedor..." opciones={proveedores.map(p => ({ value: p.id, label: p.nombre }))} />
+                                    placeholder="Sin proveedor" opciones={proveedores.map(p => ({ value: p.id, label: p.nombre }))} />
+                                {proveedorId && !orden && condicion === 'contado' && (
+                                    <button type="button" onClick={() => setProveedorId(null)} className="mt-1 text-xs font-medium text-blue-700 hover:underline">Sin proveedor</button>
+                                )}
                             </FormField>
                             <FormField label="Fecha" required>
                                 <FechaInput className={inputClass} value={fecha} max={hoyLocal()} onChange={(v) => setFecha(v)} />
