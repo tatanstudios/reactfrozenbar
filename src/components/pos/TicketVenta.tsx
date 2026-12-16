@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ConfiguracionNegocioInterface } from "../../types/interfaces";
-import { VentaInterface } from "../../types/pos";
+import { VentaDetalleInterface, VentaInterface } from "../../types/pos";
 import { fechaCorta, fechaHora } from '../../utils/formato';
 
 interface Props {
@@ -10,6 +10,19 @@ interface Props {
 }
 
 const n2 = (v: number) => Number(v).toFixed(2);
+
+// El mismo producto con los mismos extras y precio en un solo renglón con la cantidad sumada,
+// como el ticket térmico (ImpresionService::ticket). Lo que lleva descuento va aparte
+function juntarIguales(detalles: VentaDetalleInterface[]): VentaDetalleInterface[] {
+    const renglones = new Map<string, VentaDetalleInterface>();
+    for (const d of detalles) {
+        const clave = d.descuento > 0 ? `d${d.id}`
+            : JSON.stringify([d.producto_id, d.extras?.length ? d.nombre_base ?? d.nombre : d.nombre, d.extras ?? [], n2(d.precio_unitario)]);
+        const r = renglones.get(clave);
+        renglones.set(clave, r ? { ...r, cantidad: Number(r.cantidad) + Number(d.cantidad) } : d);
+    }
+    return [...renglones.values()];
+}
 const Separador = () => <p className="my-3 overflow-hidden whitespace-nowrap text-gray-400">{"=".repeat(60)}</p>;
 
 // Texto "doble alto" como la impresora térmica: letra grande comprimida a lo ancho.
@@ -74,7 +87,7 @@ export default function TicketVenta({ venta, negocio }: Props) {
                     </tr>
                 </thead>
                 <tbody>
-                    {venta.detalles.map((d) => (
+                    {juntarIguales(venta.detalles).map((d) => (
                         <tr key={d.id}>
                             <td className="align-top">{n2(d.cantidad)}</td>
                             <td className="pr-1 align-top">

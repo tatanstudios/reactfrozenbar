@@ -1,12 +1,25 @@
 import { ConfiguracionNegocioInterface } from "../../types/interfaces";
-import { OrdenInterface, TicketOrdenInterface, textoModificador } from "../../types/mesas";
+import { ItemOrdenInterface, OrdenInterface, TicketOrdenInterface, textoModificador } from "../../types/mesas";
 import { cantidad, dinero, fechaHora, fechaLocal } from "../../utils/formato";
+
+// Productos iguales (mismo producto, precio, extras y cambios) en un solo renglón con la cantidad sumada,
+// como la precuenta impresa y el ticket de venta. Lo pagado va aparte de lo pendiente
+function agruparIguales(items: ItemOrdenInterface[]): ItemOrdenInterface[] {
+    const grupos = new Map<string, ItemOrdenInterface>();
+    for (const i of items) {
+        const clave = JSON.stringify([i.producto_id, i.precio_unitario, i.nombre, i.pagado,
+            i.modificadores.map((m) => JSON.stringify(m)).sort(), [...(i.texto_ajustes ?? [])].sort()]);
+        const g = grupos.get(clave);
+        grupos.set(clave, g ? { ...g, cantidad: g.cantidad + i.cantidad, subtotal: g.subtotal + i.subtotal } : i);
+    }
+    return [...grupos.values()];
+}
 
 // Precuenta de 80 mm para revisar con el cliente antes de cobrar (no es comprobante)
 export default function PrecuentaImprimible({ orden, ticket, negocio }: {
     orden: OrdenInterface; ticket: TicketOrdenInterface; negocio: ConfiguracionNegocioInterface | null;
 }) {
-    const items = ticket.items.filter((i) => i.estado !== "cancelado");
+    const items = agruparIguales(ticket.items.filter((i) => i.estado !== "cancelado"));
     return (
         <div className="area-impresion hidden print:block mx-auto w-full max-w-[300px] bg-white p-4 font-mono text-[12px] leading-snug text-gray-900">
             <div className="text-center">
