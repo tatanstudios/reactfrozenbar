@@ -40,7 +40,7 @@ const ResetPasswordConfirm = () => {
 
     if (validating) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[#262022]">
+            <div className="min-h-screen flex items-center justify-center bg-[#262022] px-4">
                 <LoadingOverlay />
             </div>
         );
@@ -48,14 +48,14 @@ const ResetPasswordConfirm = () => {
 
     if (!tokenValid) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] pt-20">
+            <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] px-4 pb-10 pt-20">
                 <img
                     src="/images/logo/logoe.jpg"
                     alt="Logo"
                     className="h-32 mb-6"
                 />
 
-                <div className="w-full max-w-md p-8 bg-white rounded-xl shadow-2xl text-center">
+                <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-xl shadow-2xl text-center">
                     <div className="mb-6">
                         <svg
                             className="mx-auto h-12 w-12 text-red-500"
@@ -95,14 +95,14 @@ const ResetPasswordConfirm = () => {
         <>
             <PageMeta title="Restablecer contraseña" description="" />
 
-            <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] pt-20">
+            <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] px-4 pb-10 pt-20">
                 <img
                     src="/images/logo/logoe.jpg"
                     alt="Logo"
                     className="h-32 mb-6"
                 />
 
-                <div className="w-full max-w-md p-8 bg-white rounded-xl shadow-2xl">
+                <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-xl shadow-2xl">
                     <div className="mb-6 text-center">
                         <h1 className="mb-2 text-2xl font-semibold text-gray-800">
                             Restablecer contraseña

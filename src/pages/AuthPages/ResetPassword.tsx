@@ -10,7 +10,7 @@ const ResetPassword = () => {
         description=""
       />
 
-      <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] pt-20">
+      <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] px-4 pb-10 pt-20">
 
         {/* Logo */}
         <img
@@ -20,7 +20,7 @@ const ResetPassword = () => {
         />
 
         {/* Card */}
-        <div className="w-full max-w-md p-8 bg-white rounded-xl shadow-2xl">
+        <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-xl shadow-2xl">
           <div className="mb-6 text-center">
             <h1 className="mb-2 text-2xl font-semibold text-gray-800">
               ¿Olvidaste tu contraseña?

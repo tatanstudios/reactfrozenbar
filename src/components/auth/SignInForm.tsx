@@ -23,11 +23,11 @@ function SignInForm() {
   } = useSignIn();
 
   return (
-      <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] pt-10">
+      <div className="min-h-screen flex flex-col items-center justify-start bg-[#262022] px-4 pb-10 pt-10">
 
-        <img src="/images/logo/logoe.jpg" alt="Logo" className="h-56 mb-6"/>
+        <img src="/images/logo/logoe.jpg" alt="Logo" className="h-40 sm:h-56 mb-6 max-w-full object-contain"/>
 
-        <div className="w-full max-w-md p-8 bg-white rounded-xl shadow-2xl">
+        <div className="w-full max-w-md p-6 sm:p-8 bg-white rounded-xl shadow-2xl">
           <div className="mb-6 text-center">
             <h1 className="mb-2 text-2xl font-semibold text-gray-800">
               Iniciar sesión
@@ -67,13 +67,17 @@ function SignInForm() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    className="pr-12"
                 />
-                <span
+                {/* Botón (no span): se puede tocar cómodo en el teléfono y lo anuncia el lector de pantalla */}
+                <button
+                    type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
+                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-gray-500 hover:text-gray-700"
                 >
-                {showPassword ? <EyeIcon/> : <EyeCloseIcon/>}
-              </span>
+                  {showPassword ? <EyeIcon className="size-5"/> : <EyeCloseIcon className="size-5"/>}
+                </button>
               </div>
               {passwordError && (
                   <p className="text-sm text-red-500">{passwordError}</p>
