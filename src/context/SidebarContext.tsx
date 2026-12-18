@@ -35,7 +35,9 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth < 768;
+      // Mismo corte que el menú (lg = 1024): en teléfono acostado el resize que hace la barra
+      // del navegador al desplazarse ya no cierra el menú
+      const mobile = window.innerWidth < 1024;
       setIsMobile(mobile);
       if (!mobile) {
         setIsMobileOpen(false);
@@ -49,6 +51,14 @@ export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
       window.removeEventListener("resize", handleResize);
     };
   }, []);
+
+  // Con el menú abierto en teléfono la página de atrás no se desplaza: solo el menú
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = antes; };
+  }, [isMobileOpen]);
 
   const toggleSidebar = () => {
     setIsExpanded((prev) => !prev);

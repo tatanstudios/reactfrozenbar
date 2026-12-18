@@ -484,15 +484,17 @@ const AppSidebar: React.FC = () => {
 
   return (
       <aside
-          className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
+          // top + bottom (y no una altura con dvh, que algunos navegadores de teléfono no entienden):
+          // el menú mide justo el alto visible bajo el header y su lista se desplaza por dentro
+          className={`fixed top-16 bottom-0 lg:top-0 flex flex-col px-5 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
         ${isExpanded || isMobileOpen ? "w-[290px]" : isHovered ? "w-[290px]" : "w-[90px]"}
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
-          onMouseEnter={() => !isExpanded && setIsHovered(true)}
+          onMouseEnter={() => !isExpanded && !isMobileOpen && setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
       >
         {/* Logo */}
-        <div className={`py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"}`}>
+        <div className={`shrink-0 py-5 lg:py-8 flex ${!isExpanded && !isHovered ? "lg:justify-center" : "justify-start"}`}>
           <Link to="/dashboard" className="flex items-center gap-3">
             {isExpanded || isHovered || isMobileOpen ? (
                 <>
@@ -523,7 +525,7 @@ const AppSidebar: React.FC = () => {
         </div>
 
         {/* Menú */}
-        <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain duration-300 ease-linear no-scrollbar [-webkit-overflow-scrolling:touch]">
           <nav className="mb-6">
             <div className="flex flex-col gap-4">
 
@@ -533,33 +535,33 @@ const AppSidebar: React.FC = () => {
                 </h2>
                 {renderMenuItems(menuVisible)}
               </div>
-
-              {/* Cerrar sesión */}
-              <ul className="flex flex-col gap-4">
-                <li>
-                  <button
-                      onClick={handleLogout}
-                      disabled={logoutLoading}
-                      className={`menu-item group menu-item-inactive w-full cursor-pointer ${
-                          !isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"
-                      }`}
-                  >
-                  <span className="menu-item-icon-size menu-item-icon-inactive">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M18 15l3-3m0 0l-3-3m3 3H9" />
-                    </svg>
-                  </span>
-                    {(isExpanded || isHovered || isMobileOpen) && (
-                        <span className="menu-item-text">
-                      {logoutLoading ? "Cerrando..." : "Cerrar sesión"}
-                    </span>
-                    )}
-                  </button>
-                </li>
-              </ul>
-
             </div>
           </nav>
+        </div>
+        <div className="shrink-0 border-t border-gray-200 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:border-gray-800">
+            {/* Cerrar sesión: fijo al fondo, siempre a la vista aunque el menú sea largo */}
+            <ul className="flex flex-col gap-4">
+              <li>
+                <button
+                    onClick={handleLogout}
+                    disabled={logoutLoading}
+                    className={`menu-item group menu-item-inactive w-full cursor-pointer ${
+                        !isExpanded && !isHovered ? "lg:justify-center" : "lg:justify-start"
+                    }`}
+                >
+                <span className="menu-item-icon-size menu-item-icon-inactive">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M18 15l3-3m0 0l-3-3m3 3H9" />
+                  </svg>
+                </span>
+                  {(isExpanded || isHovered || isMobileOpen) && (
+                      <span className="menu-item-text">
+                    {logoutLoading ? "Cerrando..." : "Cerrar sesión"}
+                  </span>
+                  )}
+                </button>
+              </li>
+            </ul>
         </div>
       </aside>
   );
