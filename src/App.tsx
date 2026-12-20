@@ -50,6 +50,7 @@ import Gastos from "./pages/Gastos/Gastos.tsx";
 import Reportes from "./pages/Reportes/Reportes.tsx";
 import ConfiguracionNegocio from "./pages/Configuracion/Negocio/ConfiguracionNegocio.tsx";
 import TicketCierreConfig from "./pages/Configuracion/TicketCierre/TicketCierreConfig.tsx";
+import CorreoCierreConfig from "./pages/Configuracion/CorreoCierre/CorreoCierreConfig.tsx";
 import OcultarTablet from "./pages/Configuracion/OcultarTablet/OcultarTablet.tsx";
 import CajasConfig from "./pages/Configuracion/Cajas/CajasConfig.tsx";
 import CajaTurno from "./pages/Caja/CajaTurno.tsx";
@@ -260,6 +261,7 @@ export default function App() {
                       }
                   />
                   <Route path="/admin/configuracion/ticket-cierre" element={<PermissionRoute permission="configuracion.gestionar"><TicketCierreConfig /></PermissionRoute>} />
+                  <Route path="/admin/configuracion/correo-cierre" element={<PermissionRoute permission="caja.correo_cierre"><CorreoCierreConfig /></PermissionRoute>} />
                   <Route path="/admin/configuracion/ocultar-tablet" element={<PermissionRoute permission="configuracion.gestionar"><OcultarTablet /></PermissionRoute>} />
 
                   { /* CAJAS Y FORMAS DE PAGO */}

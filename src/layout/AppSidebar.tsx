@@ -301,6 +301,11 @@ const navItems: NavItem[] = [
         permissions: ["configuracion.gestionar"],
       },
       {
+        name: "Cierre por correo",
+        path: "/admin/configuracion/correo-cierre",
+        permissions: ["caja.correo_cierre"],
+      },
+      {
         name: "Ocultar en la tablet",
         path: "/admin/configuracion/ocultar-tablet",
         permissions: ["configuracion.gestionar"],

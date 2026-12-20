@@ -63,7 +63,7 @@ export const construirVentaOffline = (d: Datos): { payload: VentaOfflinePayload;
 
     const pagosTicket = [
         ...(efectivoRecibido > 0
-            ? [{ metodo: nombreMetodo(d.pagos.find((p) => p.afecta_efectivo)!.metodo_pago_id), tipo: "efectivo", monto: efectivoNecesario, recibido: efectivoRecibido, cambio, referencia: null }]
+            ? [{ metodo: nombreMetodo(d.pagos.find((p) => p.afecta_efectivo)!.metodo_pago_id), tipo: "efectivo", monto: Math.min(efectivoNecesario, efectivoRecibido), recibido: efectivoRecibido, cambio, referencia: null }]
             : []),
         ...d.pagos.filter((p) => !p.afecta_efectivo).map((p) => ({
             metodo: nombreMetodo(p.metodo_pago_id), tipo: null, monto: p.monto, recibido: null, cambio: 0, referencia: p.referencia ?? null,

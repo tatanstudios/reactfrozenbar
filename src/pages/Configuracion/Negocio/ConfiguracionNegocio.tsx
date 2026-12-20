@@ -204,6 +204,10 @@ export default function ConfiguracionNegocio() {
                                     <MoneyInput value={form.descuento_max_sin_autorizacion} suffix="%"
                                         onChange={(v) => handleChange("descuento_max_sin_autorizacion", v)} placeholder="10" />
                                 </FormField>
+                                <FormField label="Fondo de caja" hint="Al nivelar, la caja queda con esto">
+                                    <MoneyInput value={form.fondo_caja} prefix="$"
+                                        onChange={(v) => handleChange("fondo_caja", v)} placeholder="90.00" />
+                                </FormField>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

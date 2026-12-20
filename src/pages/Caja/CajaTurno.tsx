@@ -7,6 +7,8 @@ import StatusBadge from '../../components/common/StatusBadge';
 import MoneyInput from '../../components/form/MoneyInput';
 import MotivoModal from '../../components/modal/MotivoModal';
 import MovimientoCajaModal from '../../components/caja/MovimientoCajaModal';
+import NivelarFondoModal from '../../components/caja/NivelarFondoModal';
+import CorreoCierreToggle from '../../components/caja/CorreoCierreToggle';
 import TurnoReporte from '../../components/caja/TurnoReporte';
 import { CanAccess } from '../../components/auth/CanAccess';
 import { useAuth } from '../../context/AuthContext';
@@ -32,7 +34,7 @@ const botonGrande = 'flex-1 min-w-[140px] rounded-xl px-4 py-4 text-base font-se
 
 export default function CajaTurno() {
     const navigate = useNavigate();
-    const { cajaId, cajaAsignada, elegirCaja, catalogos, actual, cargando } = useCaja();
+    const { cajaId, cajaAsignada, elegirCaja, catalogos, actual, cargando, refrescar } = useCaja();
     const { user, hasRole } = useAuth();
     const {
         turno, guardando,
@@ -50,6 +52,7 @@ export default function CajaTurno() {
     }
     const [verCorte, setVerCorte] = useState(false);
     const [abriendoCajon, setAbriendoCajon] = useState(false);
+    const [nivelando, setNivelando] = useState(false);
 
     if (!catalogos) {
         return (
@@ -150,6 +153,7 @@ export default function CajaTurno() {
                 onClose={() => setModalMovimiento(null)}
                 onConfirm={registrarMovimiento}
             />
+            <NivelarFondoModal turnoId={nivelando ? turno.id : null} onClose={() => setNivelando(false)} onNivelado={refrescar} />
             <MotivoModal
                 isOpen={abriendoCajon}
                 obligatorio
@@ -202,6 +206,8 @@ export default function CajaTurno() {
                 </div>
             )}
 
+            <CorreoCierreToggle />
+
             {/* Acciones */}
             <div className="mb-6 flex flex-wrap gap-3">
                 {!actual?.turno_ajeno && <>
@@ -219,6 +225,9 @@ export default function CajaTurno() {
                     <button type="button" onClick={() => setAbriendoCajon(true)} className={`${botonGrande} bg-amber-500 hover:bg-amber-600`}>Abrir cajón</button>
                 </CanAccess>
                 </>}
+                <CanAccess permissions={['caja.movimientos', 'caja.cerrar']}>
+                    <button type="button" onClick={() => setNivelando(true)} className={`${botonGrande} bg-indigo-600 hover:bg-indigo-700`}>Nivelar fondo</button>
+                </CanAccess>
                 <button type="button" onClick={() => setVerCorte(true)} className={`${botonGrande} bg-gray-700 hover:bg-gray-800`}>Corte X</button>
                 <CanAccess permission="caja.cerrar">
                     <button type="button" onClick={() => navigate('/caja/cierre')} className={`${botonGrande} bg-gray-900 hover:bg-black`}>Cerrar turno</button>

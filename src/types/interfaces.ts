@@ -380,6 +380,7 @@ export interface ConfiguracionNegocioInterface {
     descuento_max_sin_autorizacion: string;
     cierre_ciego: boolean;
     aviso_cambio: boolean;
+    fondo_caja?: string; // fondo con el que queda la caja al nivelar
     ticket_por_comprar: boolean;
     mensaje_ticket: string | null;
 }
@@ -400,6 +401,7 @@ export interface ConfiguracionNegocioFormInterface {
     descuento_max_sin_autorizacion: string;
     cierre_ciego: boolean;
     aviso_cambio: boolean;
+    fondo_caja: string;
     ticket_por_comprar: boolean;
     mensaje_ticket: string;
     logo: File | null;

@@ -32,6 +32,30 @@ export const actualizarTicketCierre = async (payload: SeccionesCierre) => {
     return data as { success: number; message: string; data: SeccionesCierre };
 };
 
+// ************************  SECCION - CIERRE POR CORREO (admin y mesero)  ******************
+
+export interface CorreoCierre {
+    activo: boolean;
+    correos: string[];
+    data: SeccionesCierre;
+    secciones?: Record<string, string>;
+}
+
+export const getCorreoCierre = async () => {
+    const { data } = await api.get("/configuracion/correo-cierre");
+    return data as CorreoCierre & { secciones: Record<string, string> };
+};
+
+export const actualizarCorreoCierre = async (payload: { activo?: boolean; correos?: string[]; secciones?: SeccionesCierre }) => {
+    const { data } = await api.put("/configuracion/correo-cierre", payload);
+    return data as CorreoCierre & { message: string };
+};
+
+export const probarCorreoCierre = async () => {
+    const { data } = await api.post("/configuracion/correo-cierre/prueba");
+    return data as { success: number; message: string };
+};
+
 // Opciones de la tablet que el administrador no quiere ver (grupo → clave → nombre)
 export const getOcultarAdmin = async () => {
     const { data } = await api.get("/configuracion/ocultar-admin");

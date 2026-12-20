@@ -40,6 +40,10 @@ export default function TicketVenta({ venta, negocio }: Props) {
     const metodos = [...new Set(venta.pagos.map((p) => p.metodo).filter(Boolean))] as string[];
     const condicion = metodos.length ? metodos.join(", ").replace(/, ([^,]*)$/, " y $1") : (venta.anticipo_aplicado ?? 0) > 0 ? "Anticipo" : "Efectivo";
     const nombre = negocio?.nombre ?? "The Frozen Bar";
+    // Monto aplicado (sin el cambio) por forma de pago, como ImpresionService::cobradoPorMetodo
+    const porMetodo = new Map<string, number>();
+    for (const p of venta.pagos) porMetodo.set(p.metodo ?? "Pago", (porMetodo.get(p.metodo ?? "Pago") ?? 0) + Number(p.monto));
+    const cobrado = [...porMetodo].filter(([, m]) => m > 0);
 
     return (
         <div className="area-impresion mx-auto w-full max-w-[300px] bg-white p-4 font-mono text-[12px] leading-snug text-black">
@@ -111,6 +115,8 @@ export default function TicketVenta({ venta, negocio }: Props) {
                         <p>Pagado hoy: $ {n2(venta.total - (venta.anticipo_aplicado ?? 0))}</p>
                     </>
                 )}
+                {/* Lo cobrado con cada forma de pago usada */}
+                {cobrado.map(([m, monto]) => <p key={m}>{m}: $ {n2(monto)}</p>)}
             </div>
             <p>Condición de la operación: {condicion}</p>
             {venta.pagos.filter((p) => p.referencia).map((p, i) => <p key={i}>{p.metodo} ref. {p.referencia}</p>)}
