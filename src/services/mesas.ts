@@ -125,7 +125,8 @@ export const asignarCategorias = async (asignaciones: { categoria_id: number; ar
 export interface GrupoConfigInterface {
     id: number; nombre: string; obligatorio: boolean; multiple: boolean; activo: boolean; minimo?: number; maximo?: number | null; por_pieza?: boolean;
     opciones: {
-        id: number; nombre: string; precio: number; activo: boolean; maximo?: number; obligatorio?: boolean; exclusiva?: boolean;
+        // maximo: el que vale al vender; maximo_propio: el de la opción (null = hasta el máximo del bloque)
+        id: number; nombre: string; precio: number; activo: boolean; maximo?: number; maximo_propio?: number | null; obligatorio?: boolean; exclusiva?: boolean;
         producto_id: number | null; insumo: string | null; cantidad: number | null; unidad_medida_id: number | null; unidad: string | null;
     }[];
     productos: { id: number; nombre: string }[];
@@ -141,7 +142,8 @@ export interface ConjuntoConfigInterface {
 
 // Una opción al guardar: obligatoria, «una sola» (exclusiva) y activa son de cada opción
 export interface OpcionGuardar {
-    id?: number; nombre: string; precio: number; maximo: number; obligatorio: boolean; exclusiva: boolean; activo: boolean;
+    // maximo null = hasta el máximo del bloque (si el bloque no tiene tope, una vez)
+    id?: number; nombre: string; precio: number; maximo: number | null; obligatorio: boolean; exclusiva: boolean; activo: boolean;
     producto_id: number | null; cantidad: number | null; unidad_medida_id: number | null;
 }
 

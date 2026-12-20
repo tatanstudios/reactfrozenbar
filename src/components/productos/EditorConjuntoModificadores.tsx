@@ -11,7 +11,7 @@ import { CLASES_PRODUCTO, mensajeError } from '../../utils/formato';
 import { AYUDAS, ClaveAyuda, minimoDe, reglaTexto } from '../../utils/modificadores';
 
 // Una opción del formulario: el insumo es opcional (Revueltos no gasta nada; Fresa gasta 30 g)
-// maximo: cuántas veces se puede pedir en un mismo producto (Huevo extra hasta 3); 1 = se marca o no
+// maximo: cuántas veces se puede pedir en un mismo producto (Huevo extra hasta 3); vacío = hasta el máximo del bloque
 // obligatorio: siempre va; exclusiva: «una sola», al elegirla se quitan las demás; activo: apagada no sale al vender
 type OpcionForm = {
     id?: number; nombre: string; precio: string; maximo: string; obligatorio: boolean; exclusiva: boolean; activo: boolean;
@@ -19,7 +19,7 @@ type OpcionForm = {
 };
 type BloqueForm = { clave: string; id?: number; nombre: string; minimo: string; maximo: string; por_pieza: boolean; opciones: OpcionForm[] };
 
-const opcionVacia = (): OpcionForm => ({ nombre: '', precio: '', maximo: '1', obligatorio: false, exclusiva: false, activo: true, producto_id: '', cantidad: '', unidad_medida_id: '' });
+const opcionVacia = (): OpcionForm => ({ nombre: '', precio: '', maximo: '', obligatorio: false, exclusiva: false, activo: true, producto_id: '', cantidad: '', unidad_medida_id: '' });
 let siguiente = 0;
 const bloqueVacio = (): BloqueForm => ({ clave: `n${++siguiente}`, nombre: '', minimo: '', maximo: '', por_pieza: false, opciones: [opcionVacia()] });
 
@@ -29,7 +29,7 @@ const aBloques = (c: ConjuntoConfigInterface | null, copia = false): BloqueForm[
         clave: `n${++siguiente}`, id: copia || g.id < 0 ? undefined : g.id, nombre: g.nombre,
         minimo: minimoDe(g) ? String(minimoDe(g)) : '', maximo: g.maximo ? String(g.maximo) : '', por_pieza: !!g.por_pieza,
         opciones: g.opciones.filter(o => !copia || o.activo).map(o => ({
-            id: copia || o.id < 0 ? undefined : o.id, nombre: o.nombre, precio: o.precio ? String(o.precio) : '', maximo: String(o.maximo ?? 1),
+            id: copia || o.id < 0 ? undefined : o.id, nombre: o.nombre, precio: o.precio ? String(o.precio) : '', maximo: o.maximo_propio != null ? String(o.maximo_propio) : '',
             obligatorio: !!o.obligatorio, exclusiva: !!o.exclusiva, activo: o.activo,
             producto_id: o.producto_id ? String(o.producto_id) : '', cantidad: o.cantidad ? String(o.cantidad) : '',
             unidad_medida_id: o.unidad_medida_id ? String(o.unidad_medida_id) : '',
@@ -122,7 +122,7 @@ export default function EditorConjuntoModificadores({ producto, conjunto, insumo
         opciones: b.opciones.filter(o => o.nombre.trim()).map(o => ({
             id: o.id, nombre: o.nombre.trim(), precio: Number(o.precio || 0),
             obligatorio: o.obligatorio, exclusiva: o.exclusiva, activo: o.activo,
-            maximo: Math.min(20, Math.max(1, Math.floor(Number(o.maximo) || 1))),
+            maximo: o.maximo.trim() ? Math.min(20, Math.max(1, Math.floor(Number(o.maximo) || 1))) : null,
             producto_id: o.producto_id ? Number(o.producto_id) : null,
             cantidad: o.producto_id ? Number(o.cantidad || 0) : null,
             unidad_medida_id: o.producto_id && o.unidad_medida_id ? Number(o.unidad_medida_id) : null,
@@ -228,9 +228,10 @@ export default function EditorConjuntoModificadores({ producto, conjunto, insumo
                                                         onChange={e => cambiar({ nombre: e.target.value })} />
                                                     <MoneyInput prefix="+$" className="!w-32 shrink-0" value={o.precio} onChange={v => cambiar({ precio: v })} />
                                                     <span className="self-center"><BotonAyuda clave="precio" lugar={`b${n}o${k}`} abierta={ayuda} onAbrir={setAyuda} /></span>
-                                                    <label className="flex shrink-0 items-center gap-1 text-xs text-gray-500" title="Cuántas veces se puede pedir esta opción en un mismo producto (ej. Huevo extra: hasta 3). 1 = se marca o no.">
+                                                    <label className="flex shrink-0 items-center gap-1 text-xs text-gray-500" title="Opcional. En blanco: hasta el máximo del bloque. Llénalo solo para un tope menor (ej. Nutella: 2).">
                                                         Máx.
                                                         <input type="number" min={1} max={20} className={`${inputClass} !w-16`} value={o.maximo}
+                                                            placeholder={b.maximo.trim() || '1'}
                                                             onChange={e => cambiar({ maximo: e.target.value })} aria-label="Máximo de esta opción" />
                                                     </label>
                                                     <span className="self-center"><BotonAyuda clave="maximo" lugar={`b${n}o${k}`} abierta={ayuda} onAbrir={setAyuda} /></span>

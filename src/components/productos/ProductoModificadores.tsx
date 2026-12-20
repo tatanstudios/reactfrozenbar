@@ -18,7 +18,9 @@ const aVista = (bloques: BloqueGuardar[], config: Config): ConjuntoConfigInterfa
         opciones: b.opciones.map((o, k) => {
             const insumo = config.insumos.find(i => i.id === o.producto_id);
             return {
-                id: -(n * 100 + k + 1), nombre: o.nombre, precio: o.precio, activo: o.activo, maximo: o.maximo,
+                id: -(n * 100 + k + 1), nombre: o.nombre, precio: o.precio, activo: o.activo,
+                // Sin máximo propio llega hasta el del bloque (sin tope: una vez)
+                maximo: o.maximo ?? b.maximo ?? 1, maximo_propio: o.maximo,
                 obligatorio: o.obligatorio, exclusiva: o.exclusiva, producto_id: o.producto_id, insumo: insumo?.nombre ?? null,
                 cantidad: o.cantidad, unidad_medida_id: o.unidad_medida_id,
                 unidad: config.unidades.find(u => u.id === o.unidad_medida_id)?.abreviatura ?? null,
