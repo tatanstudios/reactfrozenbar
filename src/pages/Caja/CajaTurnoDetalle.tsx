@@ -9,7 +9,7 @@ import TurnoReporte from '../../components/caja/TurnoReporte';
 import { CanAccess } from '../../components/auth/CanAccess';
 import { useAuth } from '../../context/AuthContext';
 import { useCaja } from '../../context/CajaContext';
-import { getTurno, reabrirTurno } from '../../services/caja';
+import { getTurno, reabrirTurno, reenviarCierre } from '../../services/caja';
 import { imprimirTurnoServidor } from '../../services/impresion';
 import { imprimirConRespaldo } from '../../utils/imprimir';
 import { TurnoDetalleInterface } from '../../types/caja';
@@ -23,6 +23,7 @@ export default function CajaTurnoDetalle() {
     const [detalle, setDetalle] = useState<TurnoDetalleInterface | null>(null);
     const [reabriendo, setReabriendo] = useState(false);
     const [guardando, setGuardando] = useState(false);
+    const [enviando, setEnviando] = useState(false);
 
     useEffect(() => {
         getTurno(Number(id))
@@ -42,6 +43,17 @@ export default function CajaTurnoDetalle() {
             toast.error(mensajeError(error, 'No se pudo reabrir el turno'));
         } finally {
             setGuardando(false);
+        }
+    };
+
+    const reenviar = async () => {
+        setEnviando(true);
+        try {
+            toast.success((await reenviarCierre(Number(id))).message);
+        } catch (error) {
+            toast.error(mensajeError(error, 'No se pudo enviar el cierre'));
+        } finally {
+            setEnviando(false);
         }
     };
 
@@ -76,6 +88,14 @@ export default function CajaTurnoDetalle() {
                             <CanAccess permission="caja.reabrir">
                                 <button type="button" onClick={() => setReabriendo(true)}
                                     className="px-4 py-2.5 text-sm font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg">Reabrir</button>
+                            </CanAccess>
+                        )}
+                        {turno.estado === 'cerrado' && (
+                            <CanAccess permission="caja.correo_cierre">
+                                <button type="button" onClick={reenviar} disabled={enviando}
+                                    className="px-4 py-2.5 text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg disabled:opacity-50">
+                                    {enviando ? 'Enviando...' : 'Reenviar por correo'}
+                                </button>
                             </CanAccess>
                         )}
                         <button type="button" onClick={() => imprimirConRespaldo(() => imprimirTurnoServidor(turno.id, cajaId))}

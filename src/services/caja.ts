@@ -58,6 +58,12 @@ export const cerrarTurno = async (turnoId: number, payload: ConteoPayload): Prom
     return data;
 };
 
+// Vuelve a enviar un cierre a los correos de Configuración › Cierre por correo
+export const reenviarCierre = async (turnoId: number) => {
+    const { data } = await api.post(`/caja/turnos/${turnoId}/correo`);
+    return data as { success: number; message: string };
+};
+
 export const reabrirTurno = async (turnoId: number, motivo: string): Promise<TurnoDetalleInterface & { message: string }> => {
     const { data } = await api.post(`/caja/turnos/${turnoId}/reabrir`, { motivo });
     return data;
