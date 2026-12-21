@@ -9,6 +9,7 @@ import MotivoModal from '../../components/modal/MotivoModal';
 import MovimientoCajaModal from '../../components/caja/MovimientoCajaModal';
 import NivelarFondoModal from '../../components/caja/NivelarFondoModal';
 import CorreoCierreToggle from '../../components/caja/CorreoCierreToggle';
+import ImprimirCierreToggle from '../../components/caja/ImprimirCierreToggle';
 import TurnoReporte from '../../components/caja/TurnoReporte';
 import { CanAccess } from '../../components/auth/CanAccess';
 import { useAuth } from '../../context/AuthContext';
@@ -202,6 +203,7 @@ export default function CajaTurno() {
                 </div>
             )}
 
+            <ImprimirCierreToggle activo={actual?.imprimir_cierre !== false} onCambio={refrescar} />
             <CorreoCierreToggle />
 
             {/* Acciones */}

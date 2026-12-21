@@ -214,7 +214,7 @@ const navItems: NavItem[] = [
       {
         name: "Historial de cierres",
         path: "/caja/historial",
-        permissions: ["caja.historial"],
+        permissions: ["caja.historial", "caja.cerrar"],
       },
     ],
   },

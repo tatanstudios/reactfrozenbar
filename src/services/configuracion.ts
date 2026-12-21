@@ -51,6 +51,12 @@ export const actualizarCorreoCierre = async (payload: { activo?: boolean; correo
     return data as CorreoCierre & { message: string };
 };
 
+// Interruptor de Caja y turno: imprimir o no el ticket al cerrar el turno (permiso caja.cerrar)
+export const actualizarImprimirCierre = async (activo: boolean) => {
+    const { data } = await api.put("/configuracion/imprimir-cierre", { activo });
+    return data as { success: number; message: string; activo: boolean };
+};
+
 export const probarCorreoCierre = async () => {
     const { data } = await api.post("/configuracion/correo-cierre/prueba");
     return data as { success: number; message: string };

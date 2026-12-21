@@ -73,7 +73,7 @@ export const anularMovimientoCaja = async (movimientoId: number, motivo: string)
     return data as { success: number; message: string };
 };
 
-export const cerrarTurno = async (turnoId: number, payload: ConteoPayload): Promise<TurnoDetalleInterface & { message: string }> => {
+export const cerrarTurno = async (turnoId: number, payload: ConteoPayload): Promise<TurnoDetalleInterface & { message: string; imprimir_cierre?: boolean }> => {
     const { data } = await api.post(`/caja/turnos/${turnoId}/cerrar`, payload);
     return data;
 };

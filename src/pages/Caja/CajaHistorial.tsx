@@ -7,6 +7,7 @@ import DateRangeFilter from '../../components/common/DateRangeFilter';
 import Paginacion from '../../components/common/Paginacion';
 import StatusBadge from '../../components/common/StatusBadge';
 import { useCaja } from '../../context/CajaContext';
+import { useAuth } from '../../context/AuthContext';
 import { getHistorialTurnos } from '../../services/caja';
 import { HistorialTurnosResponseInterface } from '../../types/caja';
 import { dinero, haceDias, hoyLocal, mensajeError, fechaHora } from '../../utils/formato';
@@ -16,6 +17,8 @@ const selectClass = 'h-[42px] rounded-lg border border-gray-300 bg-white px-3 te
 
 export default function CajaHistorial() {
     const { catalogos } = useCaja();
+    // Sin «caja.historial» (mesero) solo llegan turnos cerrados: no hace falta filtrar por estado
+    const verTodos = useAuth().hasPermission('caja.historial');
     const [rango, setRango] = useState({ desde: haceDias(29), hasta: hoyLocal() });
     const [cajaId, setCajaId] = useState('');
     const [estado, setEstado] = useState('');
@@ -54,11 +57,13 @@ export default function CajaHistorial() {
                     <option value="">Todos los cajeros</option>
                     {datos?.usuarios.map(u => <option key={u.id} value={u.id}>{u.nombre}</option>)}
                 </select>
+                {verTodos && (
                 <select value={estado} onChange={e => filtrar(setEstado)(e.target.value)} className={selectClass}>
                     <option value="">Abiertos y cerrados</option>
                     <option value="cerrado">Cerrados</option>
                     <option value="abierto">Abiertos</option>
                 </select>
+                )}
             </div>
 
             {datos && (

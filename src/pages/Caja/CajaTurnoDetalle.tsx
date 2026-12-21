@@ -68,7 +68,7 @@ export default function CajaTurnoDetalle() {
             <PageHeader
                 title={`Turno #${turno.id} · ${turno.caja}`}
                 subtitle={`Abrió ${turno.usuario_apertura} el ${fechaHora(turno.abierto_at)}` + (turno.cerrado_at ? ` · Cerró ${turno.usuario_cierre} el ${fechaHora(turno.cerrado_at)}` : ' · en curso')}
-                backTo={hasPermission('caja.historial') ? '/caja/historial' : '/caja'}
+                backTo={hasPermission('caja.historial') || hasPermission('caja.cerrar') ? '/caja/historial' : '/caja'}
                 actions={
                     <>
                         <StatusBadge tone={turno.estado === 'abierto' ? 'success' : 'neutral'}>{turno.estado === 'abierto' ? 'Abierto' : 'Cerrado'}</StatusBadge>

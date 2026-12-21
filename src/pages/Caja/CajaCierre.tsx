@@ -8,7 +8,7 @@ import TurnoReporte from '../../components/caja/TurnoReporte';
 import { useCaja } from '../../context/CajaContext';
 import { useConexion } from '../../context/ConexionContext';
 import { cerrarTurno } from '../../services/caja';
-import { imprimirTurnoServidor } from '../../services/impresion';
+import { imprimirTurnoServidor, intentarImpresion } from '../../services/impresion';
 import { imprimirConRespaldo } from '../../utils/imprimir';
 import { useAuth } from '../../context/AuthContext';
 import { logout } from '../../services/api';
@@ -106,6 +106,12 @@ export default function CajaCierre() {
             setEraAjeno(!!actual?.turno_ajeno);
             setResultado(res);
             refrescar();
+            // Interruptor «Imprimir el cierre» (Caja y turno): sale solo en la térmica; si falla queda el botón
+            if (res.imprimir_cierre !== false) {
+                const impresion = await intentarImpresion(() => imprimirTurnoServidor(res.turno.id, cajaId));
+                if (impresion.impreso) toast.success('Cierre enviado a la impresora');
+                else toast.error(`${impresion.mensaje}. Usa «Imprimir cierre».`, { duration: 5000 });
+            }
         } catch (error) {
             toast.error(mensajeError(error, 'No se pudo cerrar el turno'));
         } finally {
