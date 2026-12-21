@@ -107,7 +107,12 @@ export default function CajaHistorial() {
                                         ? <><div className="font-medium text-gray-800">{t.usuario_cierre}</div><div className="text-xs text-gray-500">{fechaHora(t.cerrado_at)}</div></>
                                         : <span className="text-gray-400">En curso</span>}
                                 </td>
-                                <td className="px-4 py-3 text-right">{t.estado === 'cerrado' ? dinero(t.total_ventas) : '—'}</td>
+                                <td className="px-4 py-3 text-right">
+                                    {t.estado === 'cerrado' ? dinero(t.total_ventas) : '—'}
+                                    {t.ventas_por_metodo?.map(m => (
+                                        <div key={m.metodo_pago_id} className="whitespace-nowrap text-xs text-gray-500">{m.nombre} {dinero(m.ventas)}</div>
+                                    ))}
+                                </td>
                                 <td className="px-4 py-3 text-right text-gray-600">{t.efectivo_esperado !== null ? dinero(t.efectivo_esperado) : '—'}</td>
                                 <td className="px-4 py-3 text-right text-gray-600">{t.efectivo_contado !== null ? dinero(t.efectivo_contado) : '—'}</td>
                                 <td className={`px-4 py-3 text-right font-semibold ${t.diferencia === null || t.diferencia === 0 ? 'text-gray-500' : t.diferencia < 0 ? 'text-red-600' : 'text-amber-600'}`}>

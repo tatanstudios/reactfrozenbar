@@ -37,6 +37,7 @@ export interface CatalogosCajaInterface {
 export type TipoMovimientoCaja = "venta" | "ingreso" | "egreso" | "devolucion" | "abono" | "gasto" | "anticipo";
 
 export interface TurnoInterface {
+    ventas_por_metodo?: { metodo_pago_id: number; nombre: string; ventas: number }[]; // solo en el historial: lo vendido con cada forma de pago
     id: number;
     caja_id: number;
     caja: string | null;
