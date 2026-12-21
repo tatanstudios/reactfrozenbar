@@ -5,7 +5,6 @@ import toast from 'react-hot-toast';
 import PageHeader from '../../components/common/PageHeader';
 import MoneyInput from '../../components/form/MoneyInput';
 import TurnoReporte from '../../components/caja/TurnoReporte';
-import NivelarFondoModal from '../../components/caja/NivelarFondoModal';
 import { useCaja } from '../../context/CajaContext';
 import { useConexion } from '../../context/ConexionContext';
 import { cerrarTurno } from '../../services/caja';
@@ -23,11 +22,11 @@ export default function CajaCierre() {
     const { cajaId, catalogos, actual, refrescar } = useCaja();
     const { cola, enLinea, sincronizar, sincronizando } = useConexion();
 
-    const [contado, setContado] = useState('');
+    // null = no lo ha tocado: se muestra lo que debería haber (sin cierre ciego)
+    const [editado, setContado] = useState<string | null>(null);
     const [observaciones, setObservaciones] = useState('');
     const { user, setUser } = useAuth();
     const [confirmando, setConfirmando] = useState(false);
-    const [nivelando, setNivelando] = useState(false);
     const [guardando, setGuardando] = useState(false);
     const [resultado, setResultado] = useState<TurnoDetalleInterface | null>(null);
     // Cerró el turno que otro dejó abierto: sigue en su sesión para abrir el suyo
@@ -91,8 +90,9 @@ export default function CajaCierre() {
 
     const turno = actual.turno;
     const resumen = actual.resumen!;
-    const total = Number(contado || 0);
     const ciego = resumen.efectivo_esperado === null;
+    const contado = editado ?? (ciego ? '' : resumen.efectivo_esperado!.toFixed(2));
+    const total = Number(contado || 0);
     const diferencia = ciego ? null : total - resumen.efectivo_esperado!;
 
     const cerrar = async () => {
@@ -116,7 +116,6 @@ export default function CajaCierre() {
 
     return (
         <div className="p-6">
-            <NivelarFondoModal turnoId={nivelando ? turno.id : null} onClose={() => setNivelando(false)} onNivelado={refrescar} />
             {confirmando && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[9999] p-4">
                     <div className="bg-white rounded-xl p-6 w-full max-w-sm shadow-xl space-y-4 text-center">
@@ -150,11 +149,6 @@ export default function CajaCierre() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">Efectivo contado</label>
                     <div className="max-w-xs">
                         <MoneyInput value={contado} onChange={setContado} prefix="$" placeholder="0.00" />
-                    </div>
-                    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
-                        <button type="button" onClick={() => setNivelando(true)}
-                            className="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700">Nivelar fondo</button>
-                        <p className="text-xs text-gray-500">Saca lo que pase del fondo y deja la caja lista para el siguiente turno.</p>
                     </div>
                 </div>
                 {/* Sale también en el ticket de cierre para que el siguiente turno haga la compra */}

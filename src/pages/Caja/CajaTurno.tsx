@@ -139,6 +139,17 @@ export default function CajaTurno() {
     }
 
     // ── Turno abierto ───────────────────────────────────────────
+    // Abre la gaveta de una vez, sin ventana (queda en auditoría)
+    const abrirElCajon = async () => {
+        setAbriendoCajon(true);
+        try {
+            const res = await intentarImpresion(() => abrirCajon(cajaId));
+            if (res.impreso) toast.success('Cajón abierto');
+            else toast.error(res.mensaje);
+        } finally {
+            setAbriendoCajon(false);
+        }
+    };
     const resumen = actual!.resumen!;
     const detalle: TurnoDetalleInterface = {
         turno, resumen, movimientos: actual!.movimientos ?? [], arqueos: actual!.arqueos ?? [], cierre_ciego: !!actual!.cierre_ciego,
@@ -154,21 +165,6 @@ export default function CajaTurno() {
                 onConfirm={registrarMovimiento}
             />
             <NivelarFondoModal turnoId={nivelando ? turno.id : null} onClose={() => setNivelando(false)} onNivelado={refrescar} />
-            <MotivoModal
-                isOpen={abriendoCajon}
-                obligatorio
-                titulo="Abrir cajón de dinero"
-                descripcion="Abre la gaveta sin registrar una venta. Queda en auditoría."
-                textoConfirmar="Abrir cajón"
-                colorConfirmar="bg-amber-500 hover:bg-amber-600"
-                onClose={() => setAbriendoCajon(false)}
-                onConfirm={async (motivo) => {
-                    setAbriendoCajon(false);
-                    const res = await intentarImpresion(() => abrirCajon(cajaId!, motivo));
-                    if (res.impreso) toast.success('Cajón abierto');
-                    else toast.error(res.mensaje);
-                }}
-            />
             <MotivoModal
                 isOpen={!!anulando}
                 titulo="Anular movimiento"
@@ -222,7 +218,7 @@ export default function CajaTurno() {
                     </CanAccess>
                 )}
                 <CanAccess permission="caja.movimientos">
-                    <button type="button" onClick={() => setAbriendoCajon(true)} className={`${botonGrande} bg-amber-500 hover:bg-amber-600`}>Abrir cajón</button>
+                    <button type="button" onClick={abrirElCajon} disabled={abriendoCajon} className={`${botonGrande} bg-amber-500 hover:bg-amber-600 disabled:opacity-50`}>{abriendoCajon ? 'Abriendo...' : 'Abrir cajón'}</button>
                 </CanAccess>
                 </>}
                 <CanAccess permissions={['caja.movimientos', 'caja.cerrar']}>

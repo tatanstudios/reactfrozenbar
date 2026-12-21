@@ -8,14 +8,14 @@ import { dinero, mensajeError } from "../../utils/formato";
 interface Props {
     turnoId: number | null; // null = cerrada
     onClose: () => void;
-    onNivelado: () => void; // recargar la caja: el egreso ya bajó el efectivo
+    onNivelado: () => void; // recargar la caja: el movimiento ya cambió el efectivo
 }
 
 // Nivelar el fondo: deja la caja con el fondo de Datos del negocio ($90 por defecto).
-// Si hay más, dice cuánto sacar y lo registra como egreso. Solo se cierra con la X o Cancelar.
+// Si sobra, dice cuánto sacar (egreso); si falta, cuánto meter (ingreso). Solo se cierra con la X o Cancelar.
 export default function NivelarFondoModal({ turnoId, onClose, onNivelado }: Props) {
     const [datos, setDatos] = useState<NivelacionInterface | null>(null);
-    const [hecho, setHecho] = useState<number | null>(null); // lo que se sacó
+    const [hecho, setHecho] = useState<{ sacar: number; meter: number } | null>(null); // lo que se movió
     const [cargando, setCargando] = useState(false);
     const [guardando, setGuardando] = useState(false);
     const uuid = useRef(nuevoUuid());
@@ -38,7 +38,7 @@ export default function NivelarFondoModal({ turnoId, onClose, onNivelado }: Prop
         setGuardando(true);
         try {
             const r = await nivelarFondo(turnoId, uuid.current);
-            setHecho(r.sacar);
+            setHecho({ sacar: r.sacar, meter: r.meter ?? 0 });
             onNivelado();
         } catch (e) {
             toast.error(mensajeError(e, "No se pudo nivelar el fondo"));
@@ -58,14 +58,20 @@ export default function NivelarFondoModal({ turnoId, onClose, onNivelado }: Prop
                     <div className="flex justify-center py-6"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" /></div>
                 ) : hecho !== null ? (
                     <>
-                        {hecho > 0 ? (
+                        {hecho.sacar > 0 ? (
                             <>
                                 <p className="text-sm text-gray-600">Saca de la caja</p>
-                                <p className="text-4xl font-bold text-red-600">{dinero(hecho)}</p>
+                                <p className="text-4xl font-bold text-red-600">{dinero(hecho.sacar)}</p>
                                 <p className="text-sm text-gray-600">La caja queda con {dinero(datos.fondo)} de fondo. Quedó registrado como egreso.</p>
                             </>
+                        ) : hecho.meter > 0 ? (
+                            <>
+                                <p className="text-sm text-gray-600">Mete a la caja</p>
+                                <p className="text-4xl font-bold text-green-600">{dinero(hecho.meter)}</p>
+                                <p className="text-sm text-gray-600">La caja queda con {dinero(datos.fondo)} de fondo. Quedó registrado como ingreso.</p>
+                            </>
                         ) : (
-                            <p className="text-sm text-gray-600">No había que sacar dinero.</p>
+                            <p className="text-sm text-gray-600">La caja ya tenía el fondo exacto.</p>
                         )}
                     </>
                 ) : (
@@ -80,13 +86,18 @@ export default function NivelarFondoModal({ turnoId, onClose, onNivelado }: Prop
                                 <p className="text-sm text-gray-600">Sacarás de la caja</p>
                                 <p className="text-4xl font-bold text-red-600">{dinero(datos.sacar)}</p>
                             </>
+                        ) : datos.meter > 0 ? (
+                            <>
+                                <p className="text-sm text-gray-600">Faltan para el fondo. Meterás a la caja</p>
+                                <p className="text-4xl font-bold text-green-600">{dinero(datos.meter)}</p>
+                            </>
                         ) : (
-                            <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">La caja tiene {dinero(datos.fondo)} o menos: no hay que sacar nada.</p>
+                            <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">La caja ya tiene el fondo exacto: no hay nada que mover.</p>
                         )}
                         <div className="flex gap-2">
                             <button type="button" onClick={onClose} disabled={guardando}
                                 className="flex-1 rounded-lg bg-gray-100 py-3 text-sm hover:bg-gray-200 disabled:opacity-50">Cancelar</button>
-                            {datos.sacar > 0 && (
+                            {(datos.sacar > 0 || datos.meter > 0) && (
                                 <button type="button" onClick={nivelar} disabled={guardando}
                                     className="flex-1 rounded-lg bg-indigo-600 py-3 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
                                     {guardando ? "Nivelando..." : "Nivelar"}

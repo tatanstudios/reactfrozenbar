@@ -50,11 +50,12 @@ export const registrarMovimientoCaja = async (
     return data as { success: number; message: string; movimiento: MovimientoCajaInterface };
 };
 
-// Nivelar el fondo: cuánto sacar para dejar la caja con el fondo de Datos del negocio
+// Nivelar el fondo: cuánto sacar (si sobra) o meter (si falta) para dejar la caja con el fondo de Datos del negocio
 export interface NivelacionInterface {
     fondo: number;
     efectivo: number;
     sacar: number;
+    meter: number;
 }
 
 export const verNivelacion = async (turnoId: number): Promise<NivelacionInterface> => {

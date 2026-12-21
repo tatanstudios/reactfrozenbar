@@ -156,7 +156,10 @@ export default function CobroModal({ isOpen, total, metodos, cliente = null, enL
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] p-2 sm:p-4">
-            <div className="bg-gray-50 rounded-2xl w-full max-w-3xl shadow-xl max-h-[96vh] overflow-y-auto">
+            {/* Solo se cierra con la × o Volver: tocar afuera no la cierra */}
+            <div className="relative bg-gray-50 rounded-2xl w-full max-w-3xl shadow-xl max-h-[96vh] overflow-y-auto">
+                <button type="button" onClick={onCancel} disabled={isLoading} aria-label="Cerrar"
+                    className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-gray-500 hover:bg-gray-100 disabled:opacity-50">×</button>
                 <div className="grid grid-cols-1 md:grid-cols-2">
                     {/* Resumen */}
                     <div className="p-6 space-y-4 bg-white rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none">
@@ -220,7 +223,7 @@ export default function CobroModal({ isOpen, total, metodos, cliente = null, enL
                     </div>
 
                     {/* Teclado y forma de pago */}
-                    <div className="p-6 space-y-3">
+                    <div className="p-6 md:pt-14 space-y-3">
                         <div className="flex flex-wrap gap-2">
                             {disponibles.map((m) => (
                                 <button key={m.id} type="button" onClick={() => { setMetodo(m); setError(""); }}

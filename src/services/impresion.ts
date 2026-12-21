@@ -33,8 +33,9 @@ export const imprimirTurnoServidor = async (turnoId: number, cajaId?: number | n
     return data;
 };
 
-export const abrirCajon = async (cajaId: number, motivo: string): Promise<ResultadoImpresionInterface> => {
-    const { data } = await api.post("/impresion/cajon", { caja_id: cajaId, motivo });
+// Abre la gaveta de una vez, sin pedir motivo (queda en auditoría)
+export const abrirCajon = async (cajaId: number): Promise<ResultadoImpresionInterface> => {
+    const { data } = await api.post("/impresion/cajon", { caja_id: cajaId });
     return data;
 };
 

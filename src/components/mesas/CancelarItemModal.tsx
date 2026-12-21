@@ -13,7 +13,7 @@ interface Props {
 
 const MOTIVOS = ["El cliente ya no lo quiso", "Se pidió por error", "Se tardó mucho", "Salió mal preparado"];
 
-// Cancelar todo o parte de un producto ya enviado a cocina o barra: pide motivo y luego el PIN del administrador
+// Cancelar todo o parte de un producto ya enviado a cocina o barra: motivo opcional, sin PIN (queda en auditoría)
 export default function CancelarItemModal({ item, isLoading, onClose, onConfirm }: Props) {
     const [motivo, setMotivo] = useState("");
     const [cuantos, setCuantos] = useState(1);
