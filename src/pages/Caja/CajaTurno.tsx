@@ -4,10 +4,8 @@ import toast from 'react-hot-toast';
 
 import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
-import MoneyInput from '../../components/form/MoneyInput';
 import MotivoModal from '../../components/modal/MotivoModal';
 import MovimientoCajaModal from '../../components/caja/MovimientoCajaModal';
-import NivelarFondoModal from '../../components/caja/NivelarFondoModal';
 import CorreoCierreToggle from '../../components/caja/CorreoCierreToggle';
 import ImprimirCierreToggle from '../../components/caja/ImprimirCierreToggle';
 import TurnoReporte from '../../components/caja/TurnoReporte';
@@ -43,17 +41,8 @@ export default function CajaTurno() {
         anulando, setAnulando, abrir, registrarMovimiento, anular,
     } = useTurnoCajaHook();
 
-    const [fondo, setFondo] = useState('');
-    // El efectivo no se retira al cerrar: lo que quedó es el fondo del nuevo turno
-    const quedo = !turno ? actual?.fondo_sugerido ?? null : null;
-    const [fondoDe, setFondoDe] = useState<number | null>(null);
-    if (quedo !== null && fondoDe !== quedo) {
-        setFondoDe(quedo);
-        setFondo(String(quedo));
-    }
     const [verCorte, setVerCorte] = useState(false);
     const [abriendoCajon, setAbriendoCajon] = useState(false);
-    const [nivelando, setNivelando] = useState(false);
 
     if (!catalogos) {
         return (
@@ -105,23 +94,21 @@ export default function CajaTurno() {
                     <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-5">
                         <div>
                             <h2 className="text-lg font-semibold text-gray-800">Abrir turno</h2>
-                            <p className="text-sm text-gray-500">Indica el efectivo con el que inicia la gaveta.</p>
+                            <p className="text-sm text-gray-500">Siempre abre con el fondo de Datos del negocio.</p>
                         </div>
-                        {quedo !== null && (
-                            <p className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
-                                En la caja quedaron <strong>{dinero(quedo)}</strong> del turno anterior: ese es el fondo con el que abre este turno.
-                            </p>
+                        {actual?.fondo_sugerido != null && (
+                            <div className="rounded-lg bg-green-50 p-4 text-center text-sm text-green-800">
+                                <p>Fondo inicial</p>
+                                <p className="text-3xl font-bold">{dinero(actual.fondo_sugerido)}</p>
+                                <p>Revisa que ese monto esté en la caja.</p>
+                            </div>
                         )}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Fondo inicial</label>
-                            <MoneyInput value={fondo} onChange={setFondo} prefix="$" placeholder="0.00" />
-                        </div>
                         <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
                             El turno queda a nombre de <strong>{user?.nombre}</strong>. Si atiende otra persona, cierra sesión y que entre con su usuario.
                         </p>
                         <div className="flex flex-wrap gap-3">
                             <button type="button" disabled={guardando}
-                                onClick={() => abrir(Number(fondo || 0))}
+                                onClick={() => abrir()}
                                 className={`${botonGrande} bg-green-600 hover:bg-green-700`}>
                                 {guardando ? 'Abriendo...' : 'Abrir turno'}
                             </button>
@@ -165,7 +152,6 @@ export default function CajaTurno() {
                 onClose={() => setModalMovimiento(null)}
                 onConfirm={registrarMovimiento}
             />
-            <NivelarFondoModal turnoId={nivelando ? turno.id : null} onClose={() => setNivelando(false)} onNivelado={refrescar} />
             <MotivoModal
                 isOpen={!!anulando}
                 titulo="Anular movimiento"
@@ -223,9 +209,6 @@ export default function CajaTurno() {
                     <button type="button" onClick={abrirElCajon} disabled={abriendoCajon} className={`${botonGrande} bg-amber-500 hover:bg-amber-600 disabled:opacity-50`}>{abriendoCajon ? 'Abriendo...' : 'Abrir cajón'}</button>
                 </CanAccess>
                 </>}
-                <CanAccess permissions={['caja.movimientos', 'caja.cerrar']}>
-                    <button type="button" onClick={() => setNivelando(true)} className={`${botonGrande} bg-indigo-600 hover:bg-indigo-700`}>Nivelar fondo</button>
-                </CanAccess>
                 <button type="button" onClick={() => setVerCorte(true)} className={`${botonGrande} bg-gray-700 hover:bg-gray-800`}>Corte X</button>
                 <CanAccess permission="caja.cerrar">
                     <button type="button" onClick={() => navigate('/caja/cierre')} className={`${botonGrande} bg-gray-900 hover:bg-black`}>Cerrar turno</button>
@@ -278,12 +261,12 @@ export default function CajaTurno() {
                 {/* Por forma de pago y por empleado */}
                 <div className="space-y-6">
                     <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                        <h2 className="mb-3 font-semibold text-gray-800">Por forma de pago</h2>
+                        <h2 className="mb-3 font-semibold text-gray-800">Ventas por forma de pago</h2>
                         <dl className="space-y-2 text-sm">
                             {resumen.por_metodo.map(m => (
                                 <div key={m.metodo_pago_id} className="flex justify-between">
                                     <dt className="text-gray-600">{m.nombre}</dt>
-                                    <dd className="font-medium text-gray-800">{dinero(m.neto)}</dd>
+                                    <dd className="font-medium text-gray-800">{dinero(m.ventas)}</dd>
                                 </div>
                             ))}
                         </dl>

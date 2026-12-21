@@ -34,8 +34,6 @@ export const getTurnoActual = async (cajaId: number): Promise<TurnoActualRespons
 
 export const abrirTurno = async (payload: {
     caja_id: number;
-    fondo_inicial: number;
-    denominaciones?: Record<string, number>;
     observaciones?: string;
 }): Promise<TurnoDetalleInterface & { message: string }> => {
     const { data } = await api.post("/caja/turnos/abrir", payload);
@@ -48,24 +46,6 @@ export const registrarMovimientoCaja = async (
 ) => {
     const { data } = await api.post(`/caja/turnos/${turnoId}/movimientos`, payload);
     return data as { success: number; message: string; movimiento: MovimientoCajaInterface };
-};
-
-// Nivelar el fondo: cuánto sacar (si sobra) o meter (si falta) para dejar la caja con el fondo de Datos del negocio
-export interface NivelacionInterface {
-    fondo: number;
-    efectivo: number;
-    sacar: number;
-    meter: number;
-}
-
-export const verNivelacion = async (turnoId: number): Promise<NivelacionInterface> => {
-    const { data } = await api.get(`/caja/turnos/${turnoId}/nivelar`);
-    return data;
-};
-
-export const nivelarFondo = async (turnoId: number, uuid: string): Promise<NivelacionInterface & { message: string }> => {
-    const { data } = await api.post(`/caja/turnos/${turnoId}/nivelar`, { uuid });
-    return data;
 };
 
 export const anularMovimientoCaja = async (movimientoId: number, motivo: string) => {

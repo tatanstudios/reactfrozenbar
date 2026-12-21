@@ -60,6 +60,17 @@ export default function CajaCierre() {
                     <p className="text-sm">{d === 0 ? 'La caja cuadra' : d < 0 ? 'Faltante' : 'Sobrante'}</p>
                     <p className="text-3xl font-bold">{d === 0 ? dinero(0) : dinero(Math.abs(d))}</p>
                 </div>
+                {resultado.resumen.retiro && (
+                    <div className="mb-6 rounded-xl bg-amber-50 p-5 text-center text-amber-900">
+                        <p className="text-sm">Retirar de caja</p>
+                        <p className="text-4xl font-bold">{dinero(resultado.resumen.retiro.retirar)}</p>
+                        <p className="text-sm">
+                            {resultado.resumen.retiro.faltante > 0
+                                ? `Faltan ${dinero(resultado.resumen.retiro.faltante)} para el fondo de ${dinero(resultado.resumen.retiro.fondo)}`
+                                : `Quedan ${dinero(resultado.resumen.retiro.fondo)} de fondo para el siguiente turno`}
+                        </p>
+                    </div>
+                )}
                 <TurnoReporte detalle={resultado} />
                 <div className="no-imprimir mt-6 flex justify-center gap-3">
                     <button type="button" onClick={() => imprimirConRespaldo(() => imprimirTurnoServidor(resultado.turno.id, cajaId))}
@@ -93,6 +104,8 @@ export default function CajaCierre() {
     const ciego = resumen.efectivo_esperado === null;
     const contado = editado ?? (ciego ? '' : resumen.efectivo_esperado!.toFixed(2));
     const total = Number(contado || 0);
+    // Lo que pasa del fondo de Datos del negocio se retira al cerrar
+    const fondoCaja = actual.fondo_caja ?? null;
     const diferencia = ciego ? null : total - resumen.efectivo_esperado!;
 
     const cerrar = async () => {
@@ -151,7 +164,7 @@ export default function CajaCierre() {
                 <div className="lg:col-span-2 space-y-6">
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
                     <h2 className="mb-1 text-lg font-semibold text-gray-800">Cuenta el efectivo de la gaveta</h2>
-                    <p className="mb-4 text-sm text-gray-500">Escribe el total de la gaveta. Incluye el fondo inicial; las ventas con tarjeta o transferencia no se cuentan aquí. El dinero se queda en la caja: es el fondo del siguiente turno.</p>
+                    <p className="mb-4 text-sm text-gray-500">Escribe el total de la gaveta. Incluye el fondo inicial; las ventas con tarjeta o transferencia no se cuentan aquí. Al lado sale cuánto retirar: en la caja solo se queda el fondo.</p>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Efectivo contado</label>
                     <div className="max-w-xs">
                         <MoneyInput value={contado} onChange={setContado} prefix="$" placeholder="0.00" />
@@ -172,7 +185,7 @@ export default function CajaCierre() {
                             <div className="flex justify-between"><dt className="text-gray-500">Ventas</dt><dd>{dinero(resumen.totales.ventas)}</dd></div>
                             {resumen.por_metodo.map(m => (
                                 <div key={m.metodo_pago_id} className="flex justify-between pl-3 text-xs">
-                                    <dt className="text-gray-400">{m.nombre}</dt><dd className="text-gray-500">{dinero(m.neto)}</dd>
+                                    <dt className="text-gray-400">{m.nombre}</dt><dd className="text-gray-500">{dinero(m.ventas)}</dd>
                                 </div>
                             ))}
                             <div className="flex justify-between"><dt className="text-gray-500">Ingresos</dt><dd>{dinero(resumen.totales.ingresos)}</dd></div>
@@ -188,6 +201,15 @@ export default function CajaCierre() {
                             )}
                             {ciego && <p className="text-xs text-gray-400">Cierre ciego: la diferencia se muestra al cerrar.</p>}
                         </dl>
+                        {fondoCaja !== null && contado !== '' && (
+                            <div className="rounded-lg bg-amber-50 p-3 text-center text-amber-900">
+                                <p className="text-sm">Retirar de caja</p>
+                                <p className="text-3xl font-bold">{dinero(Math.max(total - fondoCaja, 0))}</p>
+                                <p className="text-xs">
+                                    {total < fondoCaja ? `Faltan ${dinero(fondoCaja - total)} para el fondo de ${dinero(fondoCaja)}` : `Quedan ${dinero(fondoCaja)} de fondo`}
+                                </p>
+                            </div>
+                        )}
                         <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">Lo cierra <strong>{user?.nombre}</strong>.</p>
                         <textarea value={observaciones} onChange={e => setObservaciones(e.target.value)} rows={2} maxLength={500}
                             placeholder="Observaciones (opcional)"

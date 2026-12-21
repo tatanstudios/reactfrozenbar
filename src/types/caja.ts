@@ -84,7 +84,8 @@ export interface ResumenMetodoInterface {
     afecta_efectivo: boolean;
     entradas: number;
     salidas: number;
-    neto: number;
+    neto: number; // entradas − salidas, con gastos e ingresos
+    ventas: number; // solo lo vendido con este método, menos devoluciones
 }
 
 // Lista de compras: lo que quedó en su mínimo o por debajo
@@ -110,8 +111,11 @@ export interface ConsumoTurnoInterface {
 
 export interface ResumenTurnoInterface {
     fondo_inicial: number;
+    // Al cerrar: cuánto retirar para dejar el fondo (null con el turno abierto y en cierres viejos)
+    retiro?: { fondo: number; retirar: number; faltante: number; queda: number } | null;
     consumo: ConsumoTurnoInterface[];
     por_comprar: PorComprarInterface[];
+    ticket_ventas_por_usuario?: boolean; // Ticket de cierre: si imprime «Ventas por empleado»
     ticket_por_comprar?: boolean; // Datos del negocio: si el ticket de cierre imprime «POR COMPRAR»
     efectivo_esperado: number | null;
     por_tipo: Record<TipoMovimientoCaja, number>;
@@ -164,8 +168,9 @@ export interface TurnoActualResponseInterface extends Partial<Omit<TurnoDetalleI
     imprimir_cierre?: boolean;
     // Solo sin turno abierto: quién cerró el anterior y qué dejó por comprar
     turno_anterior?: { id: number; cerrado_at: string | null; cerro: string | null; efectivo_contado: number | null } | null;
-    // Lo que quedó en la gaveta al cerrar el anterior: el efectivo no se retira, es el fondo del nuevo turno
+    // Fondo de Datos del negocio: con él abre todo turno y al cerrar se retira lo demás
     fondo_sugerido?: number | null;
+    fondo_caja?: number;
     por_comprar?: PorComprarInterface[];
 }
 

@@ -380,7 +380,7 @@ export interface ConfiguracionNegocioInterface {
     descuento_max_sin_autorizacion: string;
     cierre_ciego: boolean;
     aviso_cambio: boolean;
-    fondo_caja?: string; // fondo con el que queda la caja al nivelar
+    fondo_caja?: string; // fondo con el que abre todo turno; al cerrar se retira lo demás
     ticket_por_comprar: boolean;
     mensaje_ticket: string | null;
 }

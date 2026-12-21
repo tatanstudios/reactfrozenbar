@@ -41,12 +41,12 @@ export default function TurnoReporte({ detalle, negocio = "The Frozen Bar" }: Pr
             <Fila etiqueta="Egresos" valor={`-${dinero(resumen.totales.egresos)}`} />
 
             <hr className="my-2 border-dashed border-gray-400" />
-            <p className="font-semibold">Por forma de pago</p>
+            <p className="font-semibold">Ventas por forma de pago</p>
             {resumen.por_metodo.map((m) => (
-                <Fila key={m.metodo_pago_id} etiqueta={m.nombre} valor={dinero(m.neto)} />
+                <Fila key={m.metodo_pago_id} etiqueta={m.nombre} valor={dinero(m.ventas)} />
             ))}
 
-            {resumen.ventas_por_usuario.length > 0 && (
+            {resumen.ticket_ventas_por_usuario !== false && resumen.ventas_por_usuario.length > 0 && (
                 <>
                     <hr className="my-2 border-dashed border-gray-400" />
                     <p className="font-semibold">Ventas por empleado</p>
@@ -66,6 +66,15 @@ export default function TurnoReporte({ detalle, negocio = "The Frozen Bar" }: Pr
                     fuerte
                     color={diferencia < 0 ? "text-red-600" : diferencia > 0 ? "text-green-700" : ""}
                 />
+            )}
+
+            {resumen.retiro && (
+                <>
+                    <hr className="my-2 border-dashed border-gray-400" />
+                    <Fila etiqueta="RETIRAR DE CAJA" valor={dinero(resumen.retiro.retirar)} fuerte />
+                    {resumen.retiro.faltante > 0 && <Fila etiqueta="Falta para el fondo" valor={dinero(resumen.retiro.faltante)} />}
+                    <Fila etiqueta="Queda para el sig. turno" valor={dinero(resumen.retiro.queda)} />
+                </>
             )}
 
             {cierre?.denominaciones && (

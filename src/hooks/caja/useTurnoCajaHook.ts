@@ -31,10 +31,10 @@ export function useTurnoCajaHook() {
         }
     };
 
-    // El turno queda a nombre de quien inició sesión
-    const abrir = (fondo: number, observaciones?: string) =>
+    // El turno queda a nombre de quien inició sesión, con el fondo de Datos del negocio
+    const abrir = (observaciones?: string) =>
         cajaId && ejecutar(async () => {
-            const res = await abrirTurno({ caja_id: cajaId, fondo_inicial: fondo, observaciones });
+            const res = await abrirTurno({ caja_id: cajaId, observaciones });
             return `${res.message} a nombre de ${res.turno.usuario_apertura} con ${dinero(res.turno.fondo_inicial)} de fondo`;
         }, 'No se pudo abrir el turno');
 
