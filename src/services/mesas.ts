@@ -69,8 +69,9 @@ export const cobrarOrden = async (orden: number, datos: {
 export const cerrarOrden = async (orden: number, motivo?: string) =>
     (await api.post(`/mesas/ordenes/${orden}/cerrar`, { motivo })).data as { success: number; message: string };
 
-export const trasladarOrden = async (orden: number, terminalId: number) =>
-    (await api.post(`/mesas/ordenes/${orden}/trasladar`, { terminal_id: terminalId })).data as ConOrden;
+// unir: la mesa de destino está ocupada y se suman las cuentas; devuelve la orden de esa mesa
+export const trasladarOrden = async (orden: number, terminalId: number, unir = false) =>
+    (await api.post(`/mesas/ordenes/${orden}/trasladar`, { terminal_id: terminalId, unir })).data as ConOrden;
 
 // Pasa solo esa cuenta a otra mesa (libre u ocupada); devuelve la orden de esta mesa
 export const moverCuentaAMesa = async (ticket: number, terminalId: number) =>

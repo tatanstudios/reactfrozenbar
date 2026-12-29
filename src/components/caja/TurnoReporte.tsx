@@ -24,14 +24,12 @@ export default function TurnoReporte({ detalle, negocio = "The Frozen Bar" }: Pr
             <div className="text-center">
                 <p className="text-base font-bold">{negocio}</p>
                 <p>{turno.estado === "cerrado" ? "CIERRE DE CAJA" : "CORTE PARCIAL (TURNO ABIERTO)"}</p>
-                <p>{turno.caja} · Turno #{turno.id}</p>
+                <p>{turno.caja}</p>
             </div>
 
             <hr className="my-2 border-dashed border-gray-400" />
             <Fila etiqueta="Apertura" valor={fechaHora(turno.abierto_at)} />
-            <Fila etiqueta="Abrió" valor={turno.usuario_apertura ?? "—"} />
             {turno.cerrado_at && <Fila etiqueta="Cierre" valor={fechaHora(turno.cerrado_at)} />}
-            {turno.usuario_cierre && <Fila etiqueta="Cerró" valor={turno.usuario_cierre} />}
 
             <hr className="my-2 border-dashed border-gray-400" />
             <Fila etiqueta="Fondo inicial" valor={dinero(resumen.fondo_inicial)} />

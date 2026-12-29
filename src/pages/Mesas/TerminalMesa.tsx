@@ -79,7 +79,7 @@ export default function TerminalMesa() {
     const [pidiendoDescuento, setPidiendoDescuento] = useState(false);
     const [liberando, setLiberando] = useState(false);
     const [trasladando, setTrasladando] = useState<TerminalMapaInterface[] | null>(null);
-    // Con cuenta: se mueve solo esa cuenta (a una mesa libre u ocupada); sin ella, la mesa completa
+    // Con cuenta: se mueve solo esa cuenta; sin ella, la mesa completa (a una mesa libre u ocupada)
     const [cuentaAMover, setCuentaAMover] = useState<{ id: number; nombre: string } | null>(null);
     const [renombrando, setRenombrando] = useState<{ id: number; nombre: string } | null>(null);
     // Cuenta abierta por error que se va a borrar (se confirma antes)
@@ -299,7 +299,7 @@ export default function TerminalMesa() {
         setCuentaAMover(cuenta);
         try {
             const mapa = await getMapa();
-            setTrasladando(mapa.filter(t => t.tipo !== 'caja' && (cuenta ? true : !t.orden) && t.id !== terminalId));
+            setTrasladando(mapa.filter(t => t.tipo !== 'caja' && t.id !== terminalId));
         } catch (e) {
             toast.error(mensajeError(e, 'No se pudo cargar el mapa'));
         }
@@ -312,7 +312,9 @@ export default function TerminalMesa() {
             if (movida) { setTrasladando(null); setCuentaAMover(null); toast.success(movida.message ?? 'Cuenta movida'); }
             return;
         }
-        const res = await ejecutar(() => trasladarOrden(orden.id, destino.id), 'No se pudo trasladar');
+        const unir = !!destino.orden;
+        if (unir && !window.confirm(`${destino.nombre} está ocupada. ¿Unir las dos mesas?\n\nLas cuentas de ${orden.terminal.nombre} se suman a las de ${destino.nombre} y ${orden.terminal.nombre} queda libre.`)) return;
+        const res = await ejecutar(() => trasladarOrden(orden.id, destino.id, unir), 'No se pudo trasladar');
         if (res) { setTrasladando(null); toast.success(res.message ?? 'Trasladada'); navigate(`/pos/terminal/${destino.id}`, { replace: true }); }
     };
 
@@ -785,8 +787,8 @@ export default function TerminalMesa() {
                 <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
                     <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
                         <h2 className="text-lg font-semibold">{cuentaAMover ? `Mover ${cuentaAMover.nombre} a otra mesa` : 'Pasar la orden a otra mesa'}</h2>
-                        {cuentaAMover && <p className="text-sm text-gray-500">Solo esta cuenta. Si la mesa está ocupada, se suma a sus cuentas.</p>}
-                        {trasladando.length === 0 && <p className="text-sm text-gray-500">No hay mesas libres</p>}
+                        <p className="text-sm text-gray-500">{cuentaAMover ? 'Solo esta cuenta. Si la mesa está ocupada, se suma a sus cuentas.' : 'Si la mesa está ocupada, se unen las dos y se pueden cobrar juntas.'}</p>
+                        {trasladando.length === 0 && <p className="text-sm text-gray-500">No hay otras mesas</p>}
                         <div className="grid grid-cols-3 gap-2">
                             {trasladando.map(t => (
                                 <button key={t.id} type="button" disabled={ocupado} onClick={() => trasladar(t)}

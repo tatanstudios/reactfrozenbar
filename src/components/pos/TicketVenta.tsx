@@ -25,6 +25,14 @@ function juntarIguales(detalles: VentaDetalleInterface[]): VentaDetalleInterface
 }
 const Separador = () => <p className="my-3 overflow-hidden whitespace-nowrap text-gray-400">{"=".repeat(60)}</p>;
 
+// Etiqueta a la izquierda y valor a la derecha, como EscPos::columnas
+const Renglon = ({ etiqueta, valor, className = "" }: { etiqueta: string; valor: string; className?: string }) => (
+    <p className={`flex justify-between gap-3 ${className}`}>
+        <span>{etiqueta}</span>
+        <span className="text-right">{valor}</span>
+    </p>
+);
+
 // Texto "doble alto" como la impresora térmica: letra grande comprimida a lo ancho.
 // El ancho se compensa (1 / 0.62) para que el texto envuelva igual y la altura del bloque sea la real.
 const DobleAlto = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
@@ -44,6 +52,7 @@ export default function TicketVenta({ venta, negocio }: Props) {
     const porMetodo = new Map<string, number>();
     for (const p of venta.pagos) porMetodo.set(p.metodo ?? "Pago", (porMetodo.get(p.metodo ?? "Pago") ?? 0) + Number(p.monto));
     const cobrado = [...porMetodo].filter(([, m]) => m > 0);
+    const recibido = venta.pagos.reduce((t, p) => t + Number(p.recibido ?? 0), 0);
 
     return (
         <div className="area-impresion mx-auto w-full max-w-[300px] bg-white p-4 font-mono text-[12px] leading-snug text-black">
@@ -105,20 +114,32 @@ export default function TicketVenta({ venta, negocio }: Props) {
                     ))}
                 </tbody>
             </table>
-            <div className="text-right">
-                {venta.descuento_total > 0 && <p>Subtotal: $ {n2(venta.subtotal + venta.descuento_lineas)}</p>}
-                {venta.descuento_global > 0 && <p>Descuento: -$ {n2(venta.descuento_global)}</p>}
-                <p>Total: $ {n2(venta.total)}</p>
-                {(venta.anticipo_aplicado ?? 0) > 0 && (
-                    <>
-                        <p>Anticipo recibido: $ {n2(venta.anticipo_aplicado ?? 0)}</p>
-                        <p>Pagado hoy: $ {n2(venta.total - (venta.anticipo_aplicado ?? 0))}</p>
-                    </>
-                )}
-                {/* Lo cobrado con cada forma de pago usada */}
-                {cobrado.map(([m, monto]) => <p key={m}>{m}: $ {n2(monto)}</p>)}
+            {/* Total una sola vez, en grande y entre líneas; debajo, cómo se pagó */}
+            {venta.descuento_total > 0 && <Renglon etiqueta="Subtotal" valor={`$${n2(venta.subtotal + venta.descuento_lineas)}`} />}
+            {venta.descuento_global > 0 && <Renglon etiqueta="Descuento" valor={`-$${n2(venta.descuento_global)}`} />}
+            <div className="my-2 flex justify-between gap-3 border-y border-dashed border-gray-500 py-1 text-[18px] font-bold">
+                <span>TOTAL</span>
+                <span>${n2(venta.total)}</span>
             </div>
-            <p>Condición de la operación: {condicion}</p>
+            {(venta.anticipo_aplicado ?? 0) > 0 && (
+                <>
+                    <Renglon etiqueta="Anticipo recibido" valor={`$${n2(venta.anticipo_aplicado ?? 0)}`} />
+                    <Renglon etiqueta="Pagado hoy" valor={`$${n2(venta.total - (venta.anticipo_aplicado ?? 0))}`} />
+                </>
+            )}
+            {/* Con una sola forma de pago no se repite el monto; con varias, lo cobrado con cada una */}
+            {cobrado.length > 1 ? (
+                <>
+                    <p>Pagado con:</p>
+                    {cobrado.map(([m, monto]) => <Renglon key={m} className="pl-3" etiqueta={m} valor={`$${n2(monto)}`} />)}
+                </>
+            ) : <Renglon etiqueta="Forma de pago" valor={condicion} />}
+            {venta.cambio > 0 && (
+                <>
+                    <Renglon etiqueta={cobrado.length > 1 ? "Efectivo recibido" : "Recibido"} valor={`$${n2(recibido)}`} />
+                    <Renglon etiqueta="Cambio" valor={`$${n2(venta.cambio)}`} />
+                </>
+            )}
             {venta.pagos.filter((p) => p.referencia).map((p, i) => <p key={i}>{p.metodo} ref. {p.referencia}</p>)}
             {venta.credito && <p className="mt-1">Crédito: vence el {fechaCorta(venta.credito.fecha_vencimiento)}</p>}
             {venta.credito && (
@@ -128,8 +149,7 @@ export default function TicketVenta({ venta, negocio }: Props) {
                 </div>
             )}
 
-            <Separador />
-            <p className="whitespace-pre-line text-center">{negocio?.mensaje_ticket || "Muchas gracias por su compra."}</p>
+            <p className="mt-4 whitespace-pre-line text-center">{negocio?.mensaje_ticket || "Muchas gracias por su compra."}</p>
         </div>
     );
 }
