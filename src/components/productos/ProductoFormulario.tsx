@@ -192,7 +192,9 @@ export default function ProductoFormulario({
                             <MoneyInput value={form.costo_unitario} prefix="$" decimals={4} disabled={!puedeEditarPrecios}
                                 onChange={(v) => onChange("costo_unitario", v)} />
                         </FormField>
-                        <FormField label="Precio de venta" required={form.se_vende}>
+                        <FormField label="Precio de venta" required={form.se_vende}
+                            hint={form.se_vende && !form.consumo_interno && form.precio_venta !== "" && Number(form.precio_venta) === 0
+                                ? "Con $0 se cobra solo el precio de cada opción: pon el bloque como «Requerido» para que no salga gratis" : undefined}>
                             <MoneyInput value={form.consumo_interno ? "0" : form.precio_venta} prefix="$" disabled={!puedeEditarPrecios || form.consumo_interno}
                                 onChange={(v) => onChange("precio_venta", v)} />
                         </FormField>

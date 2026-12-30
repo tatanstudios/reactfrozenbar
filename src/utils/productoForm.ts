@@ -66,8 +66,9 @@ export const validarProducto = (form: ProductoFormInterface): string | null => {
     if (!form.nombre.trim()) return "El nombre es requerido";
     if (!form.unidad_medida_id) return "La unidad de medida es requerida";
     if (form.costo_unitario === "" || Number(form.costo_unitario) < 0) return "Ingresa el costo unitario (puede ser 0)";
-    if (form.se_vende && !form.consumo_interno && (form.precio_venta === "" || Number(form.precio_venta) <= 0)) {
-        return "Ingresa el precio de venta: el producto se vende en el POS";
+    // Se acepta 0 escrito a propósito: el precio lo ponen sus modificadores (Sodas: cada sabor con el suyo)
+    if (form.se_vende && !form.consumo_interno && (form.precio_venta === "" || !(Number(form.precio_venta) >= 0))) {
+        return "Ingresa el precio de venta (0 si el precio va en cada opción de los modificadores)";
     }
     if (form.color_pos && !/^#[0-9a-fA-F]{6}$/.test(form.color_pos)) return "El color debe tener el formato #RRGGBB";
     return null;
