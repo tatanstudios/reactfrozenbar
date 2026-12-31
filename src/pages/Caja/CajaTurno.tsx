@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
@@ -19,12 +19,13 @@ import { abrirCajon, imprimirTurnoServidor, intentarImpresion } from '../../serv
 import { imprimirConRespaldo } from '../../utils/imprimir';
 import { ConsumoTurno, PorComprar } from '../../components/caja/PorComprar';
 
-function Tarjeta({ titulo, valor, color = 'text-gray-800', detalle }: { titulo: string; valor: string; color?: string; detalle?: string }) {
+function Tarjeta({ titulo, valor, color = 'text-gray-800', detalle, children }: { titulo: string; valor: string; color?: string; detalle?: string; children?: ReactNode }) {
     return (
         <div className="rounded-xl border border-gray-200 bg-white p-4">
             <p className="text-xs text-gray-500">{titulo}</p>
             <p className={`text-2xl font-semibold ${color}`}>{valor}</p>
             {detalle && <p className="text-xs text-gray-400">{detalle}</p>}
+            {children}
         </div>
     );
 }
@@ -218,7 +219,16 @@ export default function CajaTurno() {
             {/* Resumen */}
             <div className={`mb-6 grid grid-cols-2 lg:grid-cols-5 gap-3 ${cargando ? 'opacity-60' : ''}`}>
                 <Tarjeta titulo="Fondo inicial" valor={dinero(resumen.fondo_inicial)} />
-                <Tarjeta titulo="Ventas" valor={dinero(resumen.totales.ventas)} color="text-blue-700" />
+                <Tarjeta titulo="Ventas" valor={dinero(resumen.totales.ventas)} color="text-blue-700">
+                    {/* Cuánto de la venta fue efectivo y cuánto no: solo el efectivo está en la gaveta */}
+                    {resumen.por_metodo.filter(m => m.afecta_efectivo || m.ventas !== 0).map(m => (
+                        <p key={m.metodo_pago_id} className="mt-1 flex justify-between gap-2 text-sm text-gray-600">
+                            <span>{m.nombre}</span>
+                            <span className={`font-semibold ${m.afecta_efectivo ? 'text-green-700' : 'text-gray-800'}`}>{dinero(m.ventas)}</span>
+                        </p>
+                    ))}
+                    {resumen.totales.devoluciones > 0 && <p className="mt-1 text-xs text-gray-400">Ya sin {dinero(resumen.totales.devoluciones)} de devoluciones</p>}
+                </Tarjeta>
                 <Tarjeta titulo="Ingresos" valor={dinero(resumen.totales.ingresos)} color="text-green-700" />
                 <Tarjeta titulo="Egresos" valor={dinero(resumen.totales.egresos + resumen.totales.devoluciones)} color="text-red-600" />
                 <Tarjeta titulo="Efectivo en caja"
